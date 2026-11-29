@@ -4,7 +4,10 @@ let
 in
 pkgs.mkShell {
   # Add build dependencies
-  packages = [ ];
+  packages = [
+    # Compiles the Frost specimen stylesheet (skills/frost/assets/specimen.src.css).
+    pkgs.tailwindcss_4
+  ];
 
   # Add environment variables
   env = { };
