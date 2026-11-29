@@ -98,6 +98,13 @@ uses for that job.
 | `danger` · `danger-ink` | `red-500` · `red-700` (dark `red-300`) | Failed, over a limit, destructive action (dashboard) | |
 | `on-hue`         | `#fff` in both themes | Text on a saturated fill: author bubble, danger button, active numbered badge, labels inside a segmented whole | `bubble-me` |
 | `on-accent`      | `neutral-950`    | Text on an accent fill where text is light (dark `::selection`) | |
+| `terminal` · `on-terminal` | `#282828` · `#ebdbb2` in both themes (gruvbox bg0 · fg1) | The always-dark surface and its text: terminals, consoles, log panes, code blocks | Code blocks (`prism-gruvbox.css`) |
+
+**Ink is text, never a surface.** `ink` turns near-white in dark, so
+`bg-ink` with `text-on-ink` turns a dark pane white. A pane that must
+stay dark (a terminal, a console, a log) is `bg-terminal
+text-on-terminal`. The one inverting fill is `btn-solid`, which is
+meant to invert.
 
 **Status colors** mark state and nothing else: a dot, bar or border in
 the bare color, text in its `-ink` token, a wash at 12–16% (`badge`,
@@ -303,8 +310,9 @@ theme for all of Frost ahead of it.
   where a light recipe means "lighter" (`btn-glass`) or for text on the
   accent.
 - **What stays fixed.** `on-hue` (white on a saturated fill),
-  `neutral-950` (scrim), the accent, and code blocks (gruvbox is dark in
-  both; in dark it sits a step lighter than the paper).
+  `neutral-950` (scrim), the accent, and `terminal` / `on-terminal`:
+  terminals and code blocks are dark in both themes (in dark they sit a
+  step lighter than the paper).
 
 | Role | Light | Dark |
 | ---- | ----- | ---- |
@@ -320,6 +328,7 @@ theme for all of Frost ahead of it.
 | Glass button | `white/20` fill, `white/30` border | `fill`, `line-strong` border |
 | Status text (`-ink`) | 700 step | 300 step |
 | Selection | rose, ink text | rose, `on-accent` text |
+| Terminal, code (`terminal`) | `#282828`, `#ebdbb2` text | unchanged |
 
 Per mode:
 

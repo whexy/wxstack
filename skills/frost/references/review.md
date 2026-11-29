@@ -178,7 +178,17 @@ rg -n -e 'outline-none' -e 'outline-0' -e 'outline: *none' $FILES
 Any hit fails: the base layer gives every focusable element the accent
 ring, and nothing may take it away.
 
-**C14 Borrowed from the other mode**
+**C14 Ink as a surface**
+
+```sh
+rg -noP '(?<![\w-])((bg|from|via|to|fill)-ink|text-on-ink)(?![\w-])' $FILES
+```
+
+Any hit fails: `ink` turns near-white in dark, so a surface painted
+with it turns white and its text unreadable. A pane that stays dark is
+`bg-terminal text-on-terminal`; a primary action is `btn-solid`.
+
+**C15 Borrowed from the other mode**
 
 Content mode:
 
@@ -267,7 +277,7 @@ Stack: <S1 stack>
 | --- | ------ | --------------- | --- |
 | C1  | pass   |                 |     |
 | C2  | fail   | app/x.tsx:12    | `p-[18px]` → `p-4` |
-| ... (every check C1–C14, S1–S16, V1–V5) |
+| ... (every check C1–C15, S1–S16, V1–V5) |
 
 Open questions hit: <Q numbers, or none>
 Notes: <anything else, or none>

@@ -202,6 +202,13 @@
    * numbered badge, labels inside a segmented whole). White in both
    * themes, where `white` itself turns dark. */
   --color-on-hue: #fff;
+
+  /* The always-dark surface: terminals, consoles and code blocks, in
+   * both themes. Gruvbox bg0 and fg1, the colors code blocks already
+   * use. Never paint a surface with `ink`: ink is text, and it turns
+   * near-white in dark. */
+  --color-terminal: #282828;
+  --color-on-terminal: #ebdbb2;
 }
 
 /* ------------------------------------------------------------------

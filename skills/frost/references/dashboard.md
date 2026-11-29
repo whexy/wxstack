@@ -44,6 +44,7 @@ Contents: [Character](#character) · [What it uses](#what-it-uses) ·
 | Surfaces | `canvas-glow`, `glass-card` (header, hero, control bar), `paper` (every card with data or a form), `popover`, `dialog`, `drawer` + `scrim` |
 | Components ([components.md](components.md)) | Buttons (`btn-glass`, `btn-solid`, `btn-ghost`, `btn-sm`, `btn-danger`, disabled), Segmented control (`aria-pressed`), Switch, Field and input, Badge, Chip, Notice and toast, Error text, Empty state, Data table, Meter, Popover, Dialog, Drawer, Loading, Icon tile |
 | Charts | Every form in [charts.md](charts.md) |
+| Terminals and logs | [Terminal](components.md#terminal): `bg-terminal text-on-terminal`, dark in both themes |
 | Not used | Prose, Callout, Quote, Chat bubbles, List row, Numbered row, TOC, Embed card, Depth3D |
 
 ## Dynamics
@@ -89,8 +90,9 @@ Decided and on by default: the page follows the system unless `<html>`
 carries `data-theme`. The canvas is near-black, cards dark gray, and
 the glows read as colored light behind them, which gives dark its
 depth. Glass buttons and the selected segment lighten instead of
-whitening; status text moves to the 300 steps. Nothing in a dashboard
-page is theme-specific: check it in both themes, and if something
+whitening; status text moves to the 300 steps. Terminals, consoles
+and logs stay dark (`terminal`), never `bg-ink`, which turns white.
+Nothing in a dashboard page is theme-specific: check it in both themes, and if something
 needs a different value in dark, ask for a token.
 
 ## Blocks
