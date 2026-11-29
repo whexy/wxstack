@@ -25,6 +25,7 @@ Contents, shared and content mode: [Glass card](#glass-card) ·
 [Numbered row](#numbered-row) · [Table of contents](#table-of-contents) ·
 [Callout](#callout) · [Quote](#quote) · [Chat bubbles](#chat-bubbles) ·
 [Image and caption](#image-and-caption) · [Code block](#code-block) ·
+[Terminal](#terminal) ·
 [Embed card](#embed-card) · [Avatar](#avatar) · [Depth3D](#depth3d) ·
 [Empty state](#empty-state)
 
@@ -503,7 +504,36 @@ border. All in `code.css`.
 
 Bad *(constructed)*: a light code theme or a different dark theme.
 
-States: none. Dark: unchanged, a step lighter than the paper.
+States: none. Dark: unchanged, a step lighter than the paper. Its
+background and text are the `terminal` / `on-terminal` tokens.
+
+## Terminal
+
+`bg-terminal text-on-terminal`: a pane that stays dark in both themes,
+like a code block. Both modes.
+
+- **Use for** an embedded terminal, a console, a live log, command
+  output: anything whose content is colored for a dark background
+  (shell and ANSI colors).
+- **Instead:** a code sample in prose → [Code block](#code-block); a
+  surface that should follow the theme → `paper` or `glass-card`.
+- **Default:** `bg-terminal text-on-terminal font-mono text-sm
+  rounded-xl p-4`, or square and edge to edge when the pane is the whole
+  workspace. ANSI colors come from the terminal's own gruvbox palette,
+  like `prism-gruvbox.css`.
+
+Good:
+
+```html
+<pre class="bg-terminal text-on-terminal overflow-x-auto rounded-xl p-4 font-mono text-sm">$ nix flake check
+all checks passed!</pre>
+```
+
+Bad *(constructed)*: `<div class="bg-ink text-on-ink">` for a terminal.
+`ink` is text: in dark it turns near-white, and the shell's colors
+become unreadable on it.
+
+States: none. Dark: unchanged.
 
 ## Embed card
 

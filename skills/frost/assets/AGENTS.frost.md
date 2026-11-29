@@ -9,6 +9,7 @@ and review procedures. Load it for any UI work.
 - Take every color, radius, shadow and font from `tokens.css`, and never write a hex code, px value or arbitrary `[...]` class outside it. A stray value is how a design drifts one screen at a time.
 - Write semantic tokens (`text-ink-muted`, `bg-canvas`, `border-line`, `outline-accent`), not primitives (`text-neutral-500`). Names that say what a value is for survive a palette change and a theme switch.
 - Make every screen work in light and dark through tokens alone: never write `dark:` or `prefers-color-scheme`, and set `data-theme` only on `<html>`. A page that decides its own dark values drifts from every other page; if a value must differ by theme and no token does, ask.
+- Paint terminals, consoles, logs and code with `bg-terminal text-on-terminal`, never `bg-ink`/`text-on-ink`. Ink is text and turns near-white in dark; the terminal surface stays dark in both themes, as shell colors need.
 - Use only the `neutral` grays. Warm or cool grays fight the colored glow behind the glass.
 - Reach for a Frost class (`glass-card`, `panel`, `paper`, `btn-glass`, `segmented`, `badge`, `data-table`, …) before writing utilities, and promote a pattern into `components.css` once it repeats three times. One definition keeps every instance identical.
 - Put long-form text, data and forms on opaque surfaces (`paper`, `dialog`, `drawer`, `popover`), never on glass. Blurred, tinted backgrounds cost legibility.
