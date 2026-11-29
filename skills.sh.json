@@ -3,13 +3,9 @@
   "groupings": [
     {
       "title": "Frost",
-      "description": "The design language of www.whexy.com: tokens, components, page blocks and a fixed review checklist.",
+      "description": "The design language of www.whexy.com, in light and dark: tokens, a calm content mode and a richer dashboard mode, components, charts, and a fixed review checklist.",
       "skills": [
-        "frost",
-        "frost-setup",
-        "frost-page",
-        "frost-component",
-        "frost-review"
+        "frost"
       ]
     },
     {

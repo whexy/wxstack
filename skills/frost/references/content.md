@@ -1,16 +1,75 @@
-# Blocks and pages
+# Content mode
 
-A block is a section built from [components](components.md). Every
-page on www.whexy.com is a stack of the blocks below, and nothing else.
-When a new screen needs a section none of these can provide, stop and
-ask the user whether it belongs before designing one.
+The blog style of www.whexy.com: clean, tidy, restrained and calm. A
+reader came to read, so the page gets out of the way: one centered
+column, opaque paper under the words, a little glass for identity and
+nothing that moves unless the pointer asks.
 
-The site has **no footer, no publication list, no feature cards, no
-forms**. Do not assume them. Pages that show data use the chart blocks
-in [charts.md](charts.md) (Dashboard shell, Metric hero, Chart card,
-Stat row).
+**Use it for** posts, articles, docs, about and profile pages, lists
+of entries, and error pages: anything whose job is to be read. A data,
+admin, tool or monitoring screen is [dashboard mode](dashboard.md). A
+page that needs both (a post with a live chart in it, a docs page
+with a settings form) is the user's call: ask which mode it is.
+
+## Character
+
+- **One reading column.** Everything sits in `max-w-content` (720px),
+  centered, edge to edge and square on phones.
+- **Paper for words.** Long-form text is on `paper`; glass carries only
+  identity (Profile hero, Profile strip, Series card, Error card).
+- **Decoration in one place.** Pastel tint and blobs behind the one
+  identity card at the top; the canvas itself stays flat (no
+  `canvas-glow`).
+- **Quiet motion.** Hover lifts and washes at 150/200ms, one Depth3D
+  tilt per page, smooth TOC scrolling. Nothing animates on its own.
+- **Neutral everything.** Ink text, the rose highlighter on links, no
+  status color.
+- **Both themes.** Light and a calm dark ([Dark](#dark)).
+
+## What it uses
+
+| Kind | Use |
+| ---- | --- |
+| Blocks | The blocks below |
+| Components ([components.md](components.md)) | Glass card, Panel, Paper and Prose, Buttons (`btn-glass`, `btn-solid`), Segmented control (language), Nav link, Icon tile, List row, Numbered row, Table of contents, Callout, Quote, Chat bubbles, Image and caption, Code block, Embed card, Avatar, Depth3D |
+| Charts | Only a figure inside an article, as a Chart card on paper in the column ([charts.md](charts.md)) |
+
+## Do not borrow from dashboard mode
+
+- No `canvas-glow`, App header or Dashboard shell; the page keeps the
+  Site header and the 720px column.
+- No status color: no `badge`, `notice` tints, red error text or green
+  "done". Unavailable data is neutral, inside the usual shape
+  ([Embed card](components.md#embed-card)).
+- No loading spinner or `aria-busy` dimming; content is server
+  rendered and appears whole.
+- No forms, tables, dialogs or drawers unless the user asks for one;
+  content pages have none today.
+
+## Dark
+
+Content pages have a dark theme too, and it stays as calm as light: the
+lights go down, nothing gains color. Open
+[`../assets/content-specimen.html`](../assets/content-specimen.html)
+and switch the theme to see it.
+
+| Part | Dark appearance |
+| ---- | --------------- |
+| Canvas and paper | Near-black canvas, paper one step lighter (`oklch(20.5% 0 0)`), no border added |
+| Prose | Body light gray (92.2%), headings and bold near-white; bullets, rules and quote borders mid-gray. `components.css` maps every prose color to the mirrored ramp |
+| Links | The same rose highlighter band under the word; on hover the rose fills it and the text turns dark (`on-accent`) |
+| Code | Gruvbox as in light, a step lighter than the paper; the inline chip turns dark gray |
+| Identity cards | The pastel tint and glows turn into a deep colored glow (tokens do it; the markup is unchanged); glass buttons lighten |
+| Callout, Quote, bubbles | Neutral glass turns dark gray; the author bubble stays blue with white text and links |
+| Notion page | The renderer gets `darkMode` when the resolved theme is dark |
+| 404 terminal | Unchanged: it is a dark window in both themes |
 
 ## Blocks
+
+Every content page is a stack of these, and nothing else. The site
+has no footer, no publication list and no feature cards; do not assume
+them. When a page needs a section none of these provide, ask the user
+whether it belongs before designing one.
 
 ### Page shell
 
@@ -139,8 +198,9 @@ that does. Do not reuse its colors elsewhere.
 
 ### Notion page
 
-Header (no language switcher) above an opaque white `<main>` with a
-700px column, rendered by react-notion-x in light mode. Overrides:
+Header (no language switcher) above an opaque `bg-white` `<main>` with a
+700px column, rendered by react-notion-x (`darkMode` when the resolved
+theme is dark). Overrides:
 Lato for titles and headings, `rounded-lg` covers, images and callouts,
 hairline `border-black/10` gallery cards. When Notion is unreachable:
 one centered line, `font-title px-4 py-16 text-center text-ink-subtle`:

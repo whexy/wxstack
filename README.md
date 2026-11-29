@@ -27,15 +27,11 @@ claude plugin install frost@wxstack
 ### Frost
 
 The design language of [www.whexy.com](https://www.whexy.com), for projects
-that should look like it. Install all five together.
+that should look like it, in light and dark.
 
 | Skill | Use it to |
 | ----- | --------- |
-| [frost](skills/frost/SKILL.md) | Look up tokens, components, blocks and open questions |
-| [frost-setup](skills/frost-setup/SKILL.md) | Install Frost into a project |
-| [frost-page](skills/frost-page/SKILL.md) | Build a page or section as a stack of blocks |
-| [frost-component](skills/frost-component/SKILL.md) | Add or change a component |
-| [frost-review](skills/frost-review/SKILL.md) | Review a screen or diff, with a pass/fail report |
+| [frost](skills/frost/SKILL.md) | Design, build or review UI in Frost: a calm content mode for posts and docs, a richer dashboard mode for data and tools. It also installs Frost into a project |
 
 ### Ownership
 

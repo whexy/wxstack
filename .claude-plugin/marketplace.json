@@ -9,15 +9,11 @@
     {
       "name": "frost",
       "source": "./",
-      "description": "The design language of www.whexy.com: tokens, components, page blocks and a fixed review checklist.",
+      "description": "The design language of www.whexy.com, in light and dark: tokens, a calm content mode and a richer dashboard mode, components, charts, and a fixed review checklist.",
       "license": "MIT",
       "repository": "https://github.com/whexy/wxstack",
       "skills": [
-        "./skills/frost",
-        "./skills/frost-setup",
-        "./skills/frost-page",
-        "./skills/frost-component",
-        "./skills/frost-review"
+        "./skills/frost"
       ]
     },
     {
