@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Dashboard</title>
+<script>
+  // Before first paint, so a stored choice never flashes the other theme.
+  try {
+    const theme = localStorage.getItem("frost-theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch (_) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<!-- Frost compiled from specimen.src.css; the page adds only SVG marks. -->
+<link rel="stylesheet" href="specimen.css">
+<style>
+  /* Series identity as a variable, so marks follow a theme switch
+     without a redraw. */
+  .k0 { --c: var(--color-series-other); }
+  .k1 { --c: var(--color-series-1); }
+  .k2 { --c: var(--color-series-2); }
+  .k3 { --c: var(--color-series-3); }
+  .k4 { --c: var(--color-series-4); }
+  .chart-plot .grid { stroke: var(--color-rule); shape-rendering: crispEdges; }
+  .chart-plot .baseline, .chart-plot .cursor { stroke: var(--color-axis); shape-rendering: crispEdges; }
+  .chart-plot .now { stroke: var(--color-ink-faint); shape-rendering: crispEdges; }
+  .chart-plot stop { stop-color: var(--c); }
+  .chart-plot .line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart-plot .dashed { stroke-dasharray: 4 4; }
+  .chart-plot .projected-area { opacity: 0.5; }
+  .chart-plot .dim { --c: var(--color-series-muted); }
+  .chart-plot .ring { fill: var(--c); stroke: var(--color-white); stroke-width: 2; }
+</style>
+</head>
+<body class="canvas-glow bg-canvas text-ink font-sans text-sm antialiased">
+<main id="page" class="box-border flex w-full flex-col gap-6 px-0 py-4 sm:px-4 sm:py-10 lg:px-8" aria-busy="false">
+
+  <div class="flex items-center justify-between gap-4 px-4 sm:px-0">
+    <p class="text-ink-muted text-xs font-semibold tracking-wide uppercase">Frost dashboard specimen</p>
+    <div class="segmented" id="theme" role="group" aria-label="Theme">
+      <button type="button" class="segmented-item" data-v="light">Light</button>
+      <button type="button" class="segmented-item" data-v="system">System</button>
+      <button type="button" class="segmented-item" data-v="dark">Dark</button>
+    </div>
+  </div>
+
+  <!-- App header -->
+  <header class="glass-card flex flex-wrap items-center gap-3 px-6 py-4 max-sm:rounded-none">
+    <div class="glow-blob -top-12 -left-8 h-32 w-32 from-pink-500/20 to-orange-500/15 blur-2xl"></div>
+    <div class="glow-blob right-8 -bottom-16 h-32 w-32 from-blue-500/15 to-purple-500/20 blur-2xl"></div>
+    <div class="relative z-10 flex flex-1 flex-wrap items-center gap-3">
+      <span class="icon-tile text-ink-glass bg-white/60 shadow-sm">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M3 21h18"/></svg>
+      </span>
+      <h1 class="font-title text-ink-glass text-lg leading-snug font-bold tracking-tight">Usage</h1>
+      <span class="flex-1"></span>
+      <div class="segmented" id="metric" role="group" aria-label="Measure">
+        <button type="button" class="segmented-item" data-v="cost">Cost</button>
+        <button type="button" class="segmented-item" data-v="tokens">Tokens</button>
+      </div>
+      <div class="segmented" id="range" role="group" aria-label="Range">
+        <button type="button" class="segmented-item" data-v="7">7 days</button>
+        <button type="button" class="segmented-item" data-v="30">30 days</button>
+      </div>
+      <button type="button" class="btn-ghost p-2" id="prices-open" aria-label="Custom prices" title="Custom prices">
+        <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></svg>
+      </button>
+      <button type="button" class="btn-ghost p-2" id="refresh" aria-label="Refresh" title="Refresh">
+        <svg class="busy-spin size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <p class="notice status-warn mx-4 sm:mx-0">DeepSeek has no price, so its tokens are left out of the cost.</p>
+
+  <div class="busy-fade flex flex-col gap-8">
+    <div class="grid items-start gap-8 lg:grid-cols-3">
+      <div class="flex min-w-0 flex-col gap-8">
+        <!-- Metric hero: the theme-safe decoration recipe -->
+        <section class="glass-card w-full p-6 max-sm:rounded-none lg:p-8">
+          <div class="glass-tint from-blue-500/8 via-purple-500/4 to-pink-500/8"></div>
+          <div class="glow-blob top-4 left-4 h-24 w-24 from-blue-500/15 to-cyan-600/15 blur-xl"></div>
+          <div class="glow-blob right-6 bottom-4 h-20 w-20 from-purple-500/15 to-pink-500/15 blur-lg"></div>
+          <div class="glow-blob top-8 right-4 h-16 w-16 from-yellow-600/15 to-orange-500/15 blur-lg"></div>
+          <div class="glass-shine"></div>
+          <div class="relative z-10">
+            <p class="text-ink-muted" id="span"></p>
+            <p class="figure-hero mt-2" id="hero"></p>
+            <p class="text-ink-muted mt-2.5" id="hero-sub"></p>
+          </div>
+        </section>
+        <section class="paper flex flex-col gap-4 p-4 sm:p-6">
+          <h2 class="chart-title">By family</h2>
+          <ul class="flex flex-col gap-1" id="ranked"></ul>
+        </section>
+      </div>
+      <div class="flex min-w-0 flex-col gap-8 lg:col-span-2">
+        <section class="paper flex flex-col gap-4 p-4 sm:p-6">
+          <h2 class="chart-title" id="chart-title"></h2>
+          <ul class="chart-legend" id="legend"></ul>
+          <div class="chart-plot" id="usage-plot" tabindex="0" aria-label="Usage per day by model family">
+            <div class="chart-tip" id="usage-tip"></div>
+          </div>
+        </section>
+        <section class="paper flex flex-col gap-4 p-4 sm:p-6">
+          <h2 class="chart-title">Tokens by type</h2>
+          <div class="whole" id="whole"></div>
+          <ul class="chart-legend" id="whole-legend"></ul>
+          <div class="stat-row" id="stats"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="paper flex flex-col gap-4 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="chart-title">Breakdown</h2>
+        <span class="badge status-ok">Prices current</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead><tr><th class="w-9">#</th><th>Model</th><th class="text-right">Cost</th><th class="text-right">Share</th><th class="text-right">Tokens</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-8">
+      <!-- Control bar -->
+      <div class="glass-card flex flex-col gap-4 p-4 max-sm:rounded-none sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="chart-title">Quota</h2>
+          <span class="text-ink-muted inline-flex items-center gap-1">
+            <span id="week"></span>
+            <button type="button" class="btn-ghost p-2" id="week-prev" aria-label="Previous week" title="Previous week">
+              <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="btn-ghost btn-sm" id="week-today" disabled>Today</button>
+            <button type="button" class="btn-ghost p-2" id="week-next" aria-label="Next week" title="Next week" disabled>
+              <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span class="font-title text-ink-subtle inline-flex items-center gap-2 font-medium">
+            <span id="burn-label">Burn rate</span>
+            <span class="segmented" id="burn" role="group" aria-labelledby="burn-label">
+              <button type="button" class="segmented-item" data-v="5">5h</button>
+              <button type="button" class="segmented-item" data-v="24">24h</button>
+              <button type="button" class="segmented-item" data-v="72">72h</button>
+            </span>
+          </span>
+          <label class="font-title text-ink-subtle inline-flex items-center gap-2 font-medium">
+            Future usage
+            <select class="input w-auto" id="future">
+              <option value="0.5">Half as now</option>
+              <option value="1" selected>Same as now</option>
+              <option value="2">Twice as now</option>
+            </select>
+          </label>
+          <span class="font-title text-ink-subtle inline-flex items-center gap-2 font-medium">
+            <span id="accounts-label">Accounts</span>
+            <button type="button" class="switch" role="switch" id="accounts" aria-checked="false" aria-labelledby="accounts-label"></button>
+          </span>
+        </div>
+      </div>
+      <div class="grid items-start gap-8 lg:grid-cols-2" id="pools"></div>
+    </section>
+  </div>
+</main>
+
+<dialog class="dialog" id="prices" aria-labelledby="prices-title">
+  <form class="flex flex-col gap-4 p-4 sm:p-6" id="prices-form" novalidate>
+    <header>
+      <h2 class="chart-title" id="prices-title">Custom prices</h2>
+      <p class="text-ink-muted mt-1">USD per million tokens, used instead of the catalog price.</p>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>Input</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip">deepseek-chat</span></td><td><input class="input w-24" id="price-in" inputmode="decimal" placeholder="0.27"></td><td><input class="input w-24" inputmode="decimal" placeholder="1.10"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="error-text" id="prices-error" role="alert" hidden></p>
+    <footer class="flex flex-wrap items-center gap-3">
+      <span class="text-ink-muted flex-1">0 is free.</span>
+      <button type="button" class="btn-glass" id="prices-discard">Discard</button>
+      <button type="submit" class="btn-solid">Save changes</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function s(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.append(e);
+  return e;
+}
+function h(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/* ---------------- Theme: system unless the reader picks one ---------------- */
+function pressed(group, value) {
+  for (const b of $(group).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === value));
+}
+function setTheme(value) {
+  if (value === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = value;
+  try { localStorage.setItem("frost-theme", value); } catch (_) {}
+  pressed("theme", value);
+}
+$("theme").onclick = e => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.v); };
+pressed("theme", document.documentElement.dataset.theme || "system");
+
+/* ---------------- Format ---------------- */
+function compact(v) {
+  const a = Math.abs(v), f = (x, u) => (x >= 100 ? x.toFixed(0) : x.toFixed(1).replace(/\.0$/, "")) + u;
+  if (a >= 1e9) return f(v / 1e9, "B");
+  if (a >= 1e6) return f(v / 1e6, "M");
+  if (a >= 1e4) return f(v / 1e3, "K");
+  return Math.round(v).toLocaleString("en-US");
+}
+const usd = v => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const fmtDay = d => `${MON[d.getMonth()]} ${d.getDate()}`;
+function niceTicks(max, count = 3) {
+  if (max <= 0) return [0, 1];
+  const raw = max / count, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(x => x >= raw);
+  const t = []; for (let v = 0; v < max + step; v += step) t.push(v);
+  return t;
+}
+// Monotone cubic (Fritsch-Carlson): smooth, never overshoots a value.
+function monotone(p) {
+  const n = p.length; if (n < 2) return "";
+  const dx = [], m = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+  const t = [m[0]];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  t[n - 1] = m[n - 2];
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const k = dx[i] / 3;
+    d += `C${p[i][0] + k},${p[i][1] + t[i] * k} ${p[i + 1][0] - k},${p[i + 1][1] - t[i + 1] * k} ${p[i + 1][0]},${p[i + 1][1]}`;
+  }
+  return d;
+}
+// The tooltip sits beside the cursor and flips to stay inside the plot.
+function placeTip(tip, x, y, width) {
+  const w = tip.offsetWidth;
+  let left = x + 16; if (left + w > width) left = Math.max(0, x - 16 - w);
+  tip.style.translate = `${left}px ${y}px`;
+}
+
+/* ---------------- Data: one source for every view ---------------- */
+const TODAY = new Date(2026, 10, 13);
+function rng(seed) { return () => { seed = seed + 0x6d2b79f5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(11);
+const KEY_BG = ["bg-series-other", "bg-series-1", "bg-series-2", "bg-series-3", "bg-series-4"];
+const KEY_BORDER = ["border-series-other", "border-series-1", "border-series-2", "border-series-3", "border-series-4"];
+const FAMILIES = [
+  { name: "Claude", slot: 1, scale: 420e6, price: 2.4, models: ["claude-opus", "claude-sonnet"] },
+  { name: "GPT", slot: 2, scale: 190e6, price: 1.6, models: ["gpt-5", "gpt-5-mini"] },
+  { name: "Gemini", slot: 3, scale: 90e6, price: 1.1, models: ["gemini-pro"] },
+  { name: "DeepSeek", slot: 4, scale: 40e6, price: 0, models: ["deepseek-chat"] },
+  { name: "Other", slot: 0, scale: 8e6, price: 0.5, models: ["kimi", "glm"] },
+];
+FAMILIES.forEach((f, k) => {
+  f.daily = Array.from({ length: 30 }, (_, i) => f.scale * (0.35 + R() * 0.9) * (0.7 + 0.3 * Math.sin(i / 3 + k)) * (0.8 + i / 75));
+});
+const days = n => Array.from({ length: n }, (_, i) => { const d = new Date(TODAY); d.setDate(d.getDate() - (n - 1 - i)); return d; });
+const state = { metric: "tokens", range: "30", focus: null, burn: "24", future: 1, accounts: false };
+
+function view() {
+  const n = Number(state.range), cost = state.metric === "cost";
+  const series = FAMILIES.map(f => {
+    const values = f.daily.slice(-n).map(v => cost ? v / 1e6 * f.price : v);
+    return { ...f, values, total: values.reduce((a, b) => a + b, 0), tokens: f.daily.slice(-n).reduce((a, b) => a + b, 0) };
+  });
+  return { n, x: days(n), series, total: series.reduce((a, f) => a + f.total, 0), fmt: cost ? usd : compact, cost };
+}
+
+/* ---------------- Hero and ranked bars ---------------- */
+function renderHero(v) {
+  $("span").textContent = `${fmtDay(v.x[0])} to ${fmtDay(v.x[v.n - 1])}`;
+  $("hero").textContent = v.cost ? usd(v.total) : compact(v.total);
+  $("hero-sub").textContent = `${(v.n * 61).toLocaleString()} sessions · ${(v.n * 412).toLocaleString()} requests`;
+  const ranked = $("ranked"); ranked.replaceChildren();
+  const max = Math.max(...v.series.map(f => f.total));
+  for (const f of v.series) {
+    const li = h("li", "rank-row");
+    const top = h("div", "flex items-baseline gap-2");
+    const name = h("span", "font-title text-ink-glass inline-flex items-center gap-2 font-bold");
+    name.append(h("span", "chart-key " + KEY_BG[f.slot]), f.name);
+    top.append(name, h("span", "text-ink-muted flex-1", (f.total / v.total * 100).toFixed(1) + "%"), h("span", "font-medium tabular-nums", v.fmt(f.total)));
+    const track = h("div", "rank-track"), fill = h("div", "rank-fill " + KEY_BG[f.slot]);
+    fill.style.width = (f.total / max * 100) + "%";
+    track.append(fill);
+    li.append(top, track, h("p", "text-ink-muted mt-1 text-xs", `${f.models.length} model${f.models.length > 1 ? "s" : ""}`));
+    ranked.append(li);
+  }
+}
+
+/* ---------------- Multi-series line ---------------- */
+function renderLegend(v) {
+  $("chart-title").textContent = v.cost ? "Daily cost" : "Daily processed tokens";
+  const legend = $("legend"); legend.replaceChildren();
+  for (const f of v.series) {
+    const li = h("li"), b = h("button", "chart-legend-item");
+    b.type = "button"; b.dataset.slot = f.slot;
+    b.append(h("span", "chart-key " + KEY_BG[f.slot]), f.name, h("span", "chart-legend-value", v.fmt(f.total)));
+    b.onmouseenter = b.onfocus = () => { state.focus = f.slot; drawUsage(v); };
+    b.onmouseleave = b.onblur = () => { state.focus = null; drawUsage(v); };
+    li.append(b); legend.append(li);
+  }
+}
+function drawUsage(v) {
+  const legend = $("legend"), plot = $("usage-plot"), tip = $("usage-tip");
+  legend.classList.toggle("chart-legend-dim", state.focus !== null);
+  for (const b of legend.querySelectorAll("button")) b.classList.toggle("chart-legend-on", Number(b.dataset.slot) === state.focus);
+  plot.querySelector("svg")?.remove();
+  const W = plot.clientWidth, H = 260, m = { t: 8, r: 8, b: 28, l: 44 };
+  const ticks = niceTicks(Math.max(...v.series.flatMap(f => f.values)));
+  const top = ticks[ticks.length - 1];
+  const x = i => m.l + (W - m.l - m.r) * i / (v.n - 1);
+  const y = val => m.t + (H - m.t - m.b) * (1 - val / top);
+  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  plot.prepend(svg);
+  ticks.forEach((t, i) => {
+    s("line", { class: i ? "grid" : "baseline", x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }, svg);
+    s("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = v.cost ? "$" + compact(t) : compact(t);
+  });
+  const every = v.n > 7 ? (W < 520 ? 10 : 6) : 1;
+  v.x.forEach((d, i) => {
+    if ((v.n - 1 - i) % every) return;
+    const anchor = i === v.n - 1 ? "end" : i === 0 ? "start" : "middle";
+    s("text", { x: x(i), y: H - 6, "text-anchor": anchor }, svg).textContent = fmtDay(d);
+  });
+  const multi = v.series.length > 1;
+  const order = [...v.series].sort((a, b) => (a.slot === state.focus) - (b.slot === state.focus) || b.total - a.total);
+  for (const f of order) {
+    const dim = state.focus !== null && f.slot !== state.focus;
+    const g = s("g", { class: `k${f.slot}${dim ? " dim" : ""}` }, svg);
+    const id = "area-" + f.slot;
+    const grad = s("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, s("defs", {}, g));
+    s("stop", { offset: 0, "stop-opacity": dim ? 0 : f.slot === state.focus ? 0.22 : multi ? 0.12 : 0.16 }, grad);
+    s("stop", { offset: 1, "stop-opacity": 0 }, grad);
+    const line = monotone(f.values.map((val, i) => [x(i), y(val)]));
+    s("path", { d: `${line}L${x(v.n - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: `url(#${id})` }, g);
+    s("path", { class: "line", d: line }, g);
+  }
+  const hover = s("g", { visibility: "hidden" }, svg);
+  const cursor = s("line", { class: "cursor", y1: m.t, y2: H - m.b }, hover);
+  const dots = v.series.map(f => s("circle", { class: `ring k${f.slot}`, r: 4 }, hover));
+  let at = null;
+  const show = i => {
+    at = i; hover.setAttribute("visibility", "visible");
+    cursor.setAttribute("x1", x(i)); cursor.setAttribute("x2", x(i));
+    v.series.forEach((f, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(f.values[i])); });
+    const rows = [...v.series].sort((a, b) => b.values[i] - a.values[i]).map(f => {
+      const row = h("div", "chart-tip-row");
+      row.append(h("span", "chart-key " + KEY_BG[f.slot]), h("span", "chart-tip-name", f.name), h("span", "chart-tip-value", v.fmt(f.values[i])));
+      return row;
+    });
+    const total = h("div", "chart-tip-row chart-tip-total");
+    total.append(h("span", "chart-tip-name", "Total"), h("span", "chart-tip-value", v.fmt(v.series.reduce((a, f) => a + f.values[i], 0))));
+    tip.replaceChildren(h("div", "chart-tip-when", `${DOW[v.x[i].getDay()]}, ${fmtDay(v.x[i])}`), ...rows, total);
+    tip.classList.add("chart-tip-show");
+    placeTip(tip, x(i), m.t, W);
+  };
+  const hide = () => { at = null; hover.setAttribute("visibility", "hidden"); tip.classList.remove("chart-tip-show"); };
+  svg.onpointermove = e => {
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    show(Math.max(0, Math.min(v.n - 1, Math.round((px - m.l) / (W - m.l - m.r) * (v.n - 1)))));
+  };
+  svg.onpointerleave = hide;
+  plot.onkeydown = e => {
+    if (e.key === "Escape") return hide();
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    show(at === null ? v.n - 1 : Math.max(0, Math.min(v.n - 1, at + (e.key === "ArrowLeft" ? -1 : 1))));
+  };
+  plot.onblur = hide;
+}
+
+/* ---------------- Tokens by type: neutral ramp, families own the hues ---------------- */
+const TYPES = [
+  { name: "Input", share: 0.08, cls: "bg-ink-muted", key: "bg-ink-muted" },
+  { name: "Cache read", share: 0.78, cls: "bg-series-muted text-ink", key: "bg-series-muted" },
+  { name: "Cache write", share: 0.06, cls: "bg-series-other", key: "bg-series-other" },
+  { name: "Output", share: 0.08, cls: "bg-series-total", key: "bg-series-total" },
+];
+function renderWhole(v) {
+  const tokens = v.series.reduce((a, f) => a + f.tokens, 0);
+  const whole = $("whole"); whole.replaceChildren();
+  const legend = $("whole-legend"); legend.replaceChildren();
+  for (const t of TYPES) {
+    const part = h("div", "whole-part " + t.cls, t.share > 0.15 ? compact(tokens * t.share) : "");
+    part.style.flex = `${t.share} 1 0`;
+    whole.append(part);
+    const li = h("li", "chart-legend-item");
+    li.append(h("span", "chart-key " + t.key), t.name, h("span", "chart-legend-value", compact(tokens * t.share)));
+    legend.append(li);
+  }
+  const cost = FAMILIES.reduce((a, f) => a + f.daily.slice(-v.n).reduce((x, y) => x + y, 0) / 1e6 * f.price, 0);
+  $("stats").replaceChildren(...[
+    ["Processed tokens", compact(tokens)],
+    ["Cached input", compact(tokens * 0.78)],
+    ["Output", compact(tokens * 0.08)],
+    ["Cache savings", usd(cost * 0.31), "Cost avoided because cached input is billed at a tenth of the input price."],
+  ].map(([label, value, why]) => {
+    const st = h("div", "stat");
+    if (why) st.title = why;
+    st.append(h("p", "stat-label", label), h("p", "stat-value", value));
+    return st;
+  }));
+}
+
+/* ---------------- Breakdown table ---------------- */
+function renderBreakdown(v) {
+  const rows = v.series.flatMap(f => f.models.map((model, k) => {
+    const share = k === 0 && f.models.length > 1 ? 0.7 : f.models.length > 1 ? 0.3 : 1;
+    return { model, f, tokens: f.tokens * share, cost: f.tokens * share / 1e6 * f.price };
+  })).sort((a, b) => b.tokens - a.tokens);
+  const total = rows.reduce((a, r) => a + r.tokens, 0), max = rows[0].tokens;
+  $("breakdown").replaceChildren(...rows.map((r, i) => {
+    const tr = h("tr");
+    const name = h("td"), track = h("div", "rank-track max-w-xs"), fill = h("div", "rank-fill " + KEY_BG[r.f.slot]);
+    fill.style.width = (r.tokens / max * 100) + "%";
+    track.append(fill); name.append(h("div", "text-ink-glass", r.model), track);
+    const unpriced = r.f.price === 0;
+    tr.append(h("td", "text-ink-muted", String(i + 1)), name,
+      h("td", "text-right" + (unpriced ? " text-ink-faint" : ""), unpriced ? "–" : usd(r.cost)),
+      h("td", "text-right", (r.tokens / total * 100).toFixed(1) + "%"),
+      h("td", "text-right", compact(r.tokens)));
+    return tr;
+  }));
+}
+
+/* ---------------- Quota pools: recorded and projected ---------------- */
+const POOLS = [
+  { name: "Claude", slot: 1, accounts: 2, burn: 1.6, left: 0.62 },
+  { name: "GPT", slot: 2, accounts: 3, burn: 1.1, left: 0.81 },
+];
+const HOUR = 36e5, NOW = TODAY.getTime() + 14 * HOUR;
+function renderPools() {
+  const start = NOW - 3 * 24 * HOUR, end = start + 7 * 24 * HOUR;
+  $("week").textContent = `${fmtDay(new Date(start))} – ${fmtDay(new Date(end))}`;
+  $("pools").replaceChildren(...POOLS.map(p => {
+    const cap = p.accounts * 100, now = cap * p.left, burn = p.burn * state.future * (24 / Number(state.burn)) ** 0.15;
+    const emptyAt = NOW + now / burn * HOUR, reset = NOW + 2.5 * 24 * HOUR;
+    const card = h("section", "paper flex flex-col gap-4 p-4 sm:p-6");
+    const head = h("div", "flex flex-wrap items-center gap-x-2.5 gap-y-1");
+    const title = h("h3", "chart-title inline-flex items-center gap-2");
+    title.append(h("span", "chart-key " + KEY_BG[p.slot]), p.name);
+    head.append(title, h("span", "text-ink-muted", `${p.accounts} accounts · 7-day limit`));
+    const fig = h("p", "figure-hero", String(Math.round(now)));
+    fig.append(h("span", "figure-unit", `% of ${cap}%`));
+    const row = h("div", "stat-row");
+    const left = (emptyAt - NOW) / HOUR;
+    for (const [label, value, note] of [
+      ["Pool empty", emptyAt < reset ? `${Math.floor(left / 24)}d ${Math.round(left % 24)}h` : "Never", emptyAt < reset ? `${DOW[new Date(emptyAt).getDay()]} ${String(new Date(emptyAt).getHours()).padStart(2, "0")}:00` : "before the next reset"],
+      ["Next reset", `+${cap}%`, `${DOW[new Date(reset).getDay()]} 00:00`],
+      [`Burn, last ${state.burn}h`, burn.toFixed(1) + "%/h", state.future === 1 ? "Same as now" : `${state.future}× now`],
+      ["Accounts", String(p.accounts)],
+    ]) {
+      const st = h("div", "stat");
+      st.append(h("p", "stat-label", label), h("p", "stat-value", value));
+      if (note) st.append(h("p", "stat-note", note));
+      row.append(st);
+    }
+    const legend = h("ul", "chart-legend");
+    for (const [cls, label] of [["chart-key-line " + KEY_BG[p.slot], "Recorded"], ["chart-key-dash " + KEY_BORDER[p.slot], "Projected"]]) {
+      const li = h("li", "chart-legend-item"); li.append(h("span", cls), label); legend.append(li);
+    }
+    const plot = h("div", "chart-plot"); plot.tabIndex = 0; plot.setAttribute("aria-label", `${p.name} quota, recorded and projected`);
+    card.append(head, fig, row, legend, plot);
+    requestAnimationFrame(() => drawPool(plot, p, { cap, now, burn, start, end, reset }));
+    return card;
+  }));
+}
+function drawPool(plot, p, q) {
+  const W = plot.clientWidth, H = 300, m = { t: 20, r: 8, b: 28, l: 44 };
+  const x = t => m.l + (W - m.l - m.r) * (t - q.start) / (q.end - q.start);
+  const y = v => m.t + (H - m.t - m.b) * (1 - v / q.cap);
+  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+  plot.replaceChildren(svg);
+  [0, 0.5, 1].forEach((f, i) => {
+    s("line", { class: i ? "grid" : "baseline", x1: m.l, x2: W - m.r, y1: y(q.cap * f), y2: y(q.cap * f) }, svg);
+    s("text", { x: m.l - 8, y: y(q.cap * f) + 4, "text-anchor": "end" }, svg).textContent = Math.round(q.cap * f) + "%";
+  });
+  for (let d = 0; d < 7; d++) {
+    const t = q.start + (d + 0.5) * 24 * HOUR, day = new Date(t);
+    if (W < 520 && d % 2) continue;
+    s("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, svg).textContent = `${DOW[day.getDay()]} ${day.getDate()}`;
+  }
+  const g = s("g", { class: "k" + p.slot }, svg);
+  const grad = s("linearGradient", { id: "pool-" + p.slot, x1: 0, y1: 0, x2: 0, y2: 1 }, s("defs", {}, g));
+  s("stop", { offset: 0, "stop-opacity": 0.16 }, grad); s("stop", { offset: 1, "stop-opacity": 0 }, grad);
+  // Recorded: a reset a day and a half ago, then a steady drain to now.
+  const r0 = q.start + 1.5 * 24 * HOUR;
+  const rec = [[q.start, q.cap * 0.35], [r0, q.cap * 0.1], [r0, q.cap], [NOW, q.now]];
+  const empty = Math.min(q.reset, NOW + q.now / q.burn * HOUR);
+  const proj = [[NOW, q.now], [empty, q.now - (empty - NOW) / HOUR * q.burn], [q.reset, q.now - (q.reset - NOW) / HOUR * q.burn], [q.reset, q.cap], [q.end, q.cap - (q.end - q.reset) / HOUR * q.burn]];
+  const path = pts => pts.map(([t, v], i) => `${i ? "L" : "M"}${x(t)},${y(v)}`).join("");
+  const area = pts => `${path(pts)}L${x(pts[pts.length - 1][0])},${y(0)}L${x(pts[0][0])},${y(0)}Z`;
+  s("path", { d: area(rec), fill: `url(#pool-${p.slot})` }, g);
+  s("path", { class: "projected-area", d: area(proj), fill: `url(#pool-${p.slot})` }, g);
+  s("path", { class: "line", d: path(rec) }, g);
+  s("path", { class: "line dashed", d: path(proj) }, g);
+  s("line", { class: "now", x1: x(NOW), x2: x(NOW), y1: m.t, y2: H - m.b }, svg);
+  s("text", { class: "chart-mark", x: x(NOW) + 4, y: H - m.b - 6 }, svg).textContent = "Now";
+  s("text", { x: x(q.reset), y: m.t - 6, "text-anchor": "middle" }, svg).textContent = `+${Math.round(q.cap - proj[2][1])}%`;
+  s("circle", { class: "ring k" + p.slot, cx: x(NOW), cy: y(q.now), r: 4 }, svg);
+}
+
+/* ---------------- Controls, loading, dialog ---------------- */
+function render() {
+  const v = view();
+  pressed("metric", state.metric); pressed("range", state.range); pressed("burn", state.burn);
+  renderHero(v); renderLegend(v); drawUsage(v); renderWhole(v); renderBreakdown(v); renderPools();
+}
+// A control re-queries; the page dims and the refresh icon spins until the answer arrives.
+function load() {
+  $("page").setAttribute("aria-busy", "true");
+  setTimeout(() => { render(); $("page").setAttribute("aria-busy", "false"); }, 900);
+}
+for (const [group, key] of [["metric", "metric"], ["range", "range"], ["burn", "burn"]])
+  $(group).onclick = e => { const b = e.target.closest("button"); if (b && state[key] !== b.dataset.v) { state[key] = b.dataset.v; pressed(group, b.dataset.v); load(); } };
+$("refresh").onclick = load;
+$("future").onchange = e => { state.future = Number(e.target.value); renderPools(); };
+$("accounts").onclick = e => { const on = e.currentTarget.getAttribute("aria-checked") !== "true"; e.currentTarget.setAttribute("aria-checked", String(on)); };
+$("prices-open").onclick = () => $("prices").showModal();
+$("prices-discard").onclick = () => $("prices").close();
+$("prices-form").onsubmit = e => {
+  e.preventDefault();
+  const input = $("price-in"), bad = input.value !== "" && !(Number(input.value) >= 0);
+  input.setAttribute("aria-invalid", String(bad));
+  $("prices-error").hidden = !bad;
+  $("prices-error").textContent = bad ? "Prices are numbers of 0 or more." : "";
+  if (bad) return;
+  $("prices").close();
+  const toast = h("div", "notice toast status-ok", "Prices saved.");
+  toast.setAttribute("role", "status");
+  document.body.append(toast);
+  setTimeout(() => toast.remove(), 5000);
+};
+let width = 0;
+new ResizeObserver(() => { if ($("usage-plot").clientWidth !== width) { width = $("usage-plot").clientWidth; render(); } }).observe($("usage-plot"));
+</script>
+</body>
+</html>

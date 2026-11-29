@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Content</title>
+<script>
+  // Before first paint, so a stored choice never flashes the other theme.
+  try {
+    const theme = localStorage.getItem("frost-theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch (_) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<!-- Frost compiled from specimen.src.css. Content mode: the site's own blocks. -->
+<link rel="stylesheet" href="specimen.css">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+
+<header class="header-bar">
+  <div class="max-w-content mx-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 py-2">
+    <a href="#" class="font-title text-2xl font-semibold text-black">whexy</a>
+    <nav class="order-last flex w-full gap-6 pb-1 sm:order-none sm:mr-auto sm:w-auto sm:pb-0">
+      <a href="#" class="nav-link nav-link-active" aria-current="true">Blogs</a>
+      <a href="#" class="nav-link">Notion</a>
+      <a href="#" class="nav-link">About</a>
+    </nav>
+    <div class="segmented" id="theme" role="group" aria-label="Theme (specimen)">
+      <button type="button" class="segmented-item" data-v="light">Light</button>
+      <button type="button" class="segmented-item" data-v="system">System</button>
+      <button type="button" class="segmented-item" data-v="dark">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main class="bg-canvas text-ink min-h-[80vh]">
+  <div class="max-w-content mx-auto box-border flex w-full flex-col space-y-8 px-0 py-4 sm:px-4 sm:py-10">
+
+    <!-- Profile hero (the site's pastel recipe) -->
+    <div class="glass-card w-full p-6 max-sm:rounded-none lg:p-8">
+      <div class="glass-tint from-blue-100/30 via-purple-50/20 to-pink-100/30"></div>
+      <div class="glow-blob top-4 left-4 h-24 w-24 from-blue-200/20 to-cyan-200/20 blur-xl"></div>
+      <div class="glow-blob right-6 bottom-4 h-20 w-20 from-purple-200/15 to-pink-200/15 blur-lg"></div>
+      <div class="glow-blob top-8 right-4 h-16 w-16 from-yellow-200/15 to-orange-200/15 blur-lg"></div>
+      <div class="glass-shine"></div>
+      <div class="relative z-10 flex flex-col gap-4">
+        <h1 class="font-title text-3xl leading-tight font-bold tracking-tight sm:text-4xl">Ada Example</h1>
+        <p class="font-article text-ink/80 text-base leading-relaxed sm:text-lg">Researcher at <span class="text-ink">Example Lab</span></p>
+        <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <a href="#" class="btn-glass">GitHub</a>
+          <a href="#" class="btn-glass">Email</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entry list -->
+    <div class="panel flex w-full flex-col gap-12 overflow-hidden px-6 py-8 sm:gap-16 sm:px-8 sm:py-12">
+      <a href="#article" class="group">
+        <div class="group-hover:secondbg -m-4 rounded-2xl p-4 transition-all duration-200">
+          <h3 class="font-title text-lg leading-snug font-bold tracking-tight transition-colors duration-200 group-hover:text-ink-glass sm:text-xl">When not to use an ORM</h3>
+          <p class="font-article mt-2 text-sm leading-relaxed opacity-60 transition-opacity duration-200 group-hover:opacity-80 sm:text-base">Three projects where the mapping layer cost more than it saved, and what replaced it.</p>
+        </div>
+      </a>
+      <a href="#article" class="group">
+        <div class="group-hover:secondbg -m-4 rounded-2xl p-4 transition-all duration-200">
+          <h3 class="font-title text-lg leading-snug font-bold tracking-tight transition-colors duration-200 group-hover:text-ink-glass sm:text-xl">Fuzzing a parser in an afternoon</h3>
+          <p class="font-article mt-2 text-sm leading-relaxed opacity-60 transition-opacity duration-200 group-hover:opacity-80 sm:text-base">A harness, a corpus and the four crashes it found before dinner.</p>
+        </div>
+      </a>
+    </div>
+
+    <!-- Article -->
+    <article id="article" class="font-article pb-5 sm:pt-10">
+      <div class="paper mx-auto w-full max-w-full py-10 sm:px-8">
+        <div class="prose prose-neutral md:prose-lg prose-headings:font-title prose-a:break-words prose-a:no-underline prose-a:shadow-[inset_0_-0.4rem_0_var(--color-accent)] prose-a:transition-all prose-a:duration-[0.25s] prose-a:hover:bg-accent mx-auto !max-w-none px-4 break-words">
+          <h1>When not to use an ORM</h1>
+          <div class="-mt-5 flex items-center justify-between pb-5 font-sans text-sm lg:text-base">
+            <div class="inline-flex items-center space-x-1"><div>Ada Example / </div><time datetime="2026-11-13">November 13, 2026</time></div>
+          </div>
+
+          <div class="not-prose relative m-4">
+            <div class="glass-card rounded-2xl p-6">
+              <div class="relative z-10">
+                <div class="mb-6 flex items-center gap-3">
+                  <span class="icon-tile bg-gradient-to-br from-red-500/20 to-orange-500/20">
+                    <svg class="h-5 w-5 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6v14M4 5h6a2 2 0 0 1 2 2 2 2 0 0 1 2-2h6v13h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/></svg>
+                  </span>
+                  <span class="font-title text-ink-glass text-lg font-semibold">Data access</span>
+                </div>
+                <div class="space-y-2">
+                  <a href="#" class="group relative flex items-center gap-3 rounded-xl bg-white/40 px-4 py-3 shadow-sm transition-all duration-200">
+                    <span class="text-on-hue flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-red-500 to-orange-600 text-sm font-medium shadow-md">1</span>
+                    <span class="text-ink-strong text-sm leading-tight font-semibold">When not to use an ORM</span>
+                  </a>
+                  <a href="#" class="group relative flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 hover:bg-white/20">
+                    <span class="text-ink-subtle flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/30 text-sm font-medium transition-all group-hover:bg-white/50">2</span>
+                    <span class="text-ink-soft group-hover:text-ink-strong text-sm leading-tight">Query builders, revisited</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p>An ORM earns its place when the objects in memory and the rows on disk are the same shape. When they stop being the same shape, every query becomes a negotiation, and the <a href="#">mapping layer</a> starts to cost more than it saves.</p>
+          <h2>The report that took a minute</h2>
+          <p>The slowest page loaded every order through the session, then summed them in Python. One aggregate query replaced <strong>four hundred</strong> round trips:</p>
+
+          <div class="rehype-code-title">report.sql</div>
+          <div class="pre-container"><pre class="language-sql"><code class="language-sql"><span class="token keyword">SELECT</span> customer_id<span class="token punctuation">,</span> <span class="token function">sum</span><span class="token punctuation">(</span>total<span class="token punctuation">)</span>
+<span class="token keyword">FROM</span> orders
+<span class="token keyword">WHERE</span> placed_at <span class="token operator">&gt;=</span> <span class="token string">'2026-01-01'</span>
+<span class="token keyword">GROUP</span> <span class="token keyword">BY</span> customer_id<span class="token punctuation">;</span> <span class="token comment">-- one round trip</span></code></pre></div>
+
+          <div class="not-prose glass-card z-10 my-6 rounded-2xl px-4 py-1 backdrop-blur-sm">
+            <p class="mt-3 font-sans text-base font-semibold md:text-lg">Rule of thumb</p>
+            <div class="prose-sm md:prose pb-3">If the query needs a <code>GROUP BY</code>, write the SQL.</div>
+          </div>
+
+          <ul>
+            <li>Reports and aggregates: plain SQL.</li>
+            <li>Forms that edit one record: the ORM is fine.</li>
+          </ul>
+
+          <div class="not-prose my-3 ml-4 flex items-end justify-end gap-2">
+            <div class="bubble bubble-me">
+              <div class="absolute inset-0 bg-white/10"></div>
+              <div class="relative">I still use one for the admin pages. <a href="#">Here is why</a></div>
+            </div>
+          </div>
+
+          <blockquote><p>Make it work, make it right, make it fast.</p></blockquote>
+
+          <p class="font-sans text-sm tracking-wider">© LICENSED UNDER CC BY-NC-SA 4.0</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<script>
+  const buttons = document.querySelectorAll("#theme button");
+  const press = v => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  buttons.forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (v === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = v;
+    try { localStorage.setItem("frost-theme", v); } catch (_) {}
+    press(v);
+  });
+  press(document.documentElement.dataset.theme || "system");
+</script>
+</body>
+</html>

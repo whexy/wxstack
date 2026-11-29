@@ -4,13 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frost Charts</title>
+<script>
+  // Before first paint, so a stored choice never flashes the other theme.
+  try {
+    const theme = localStorage.getItem("frost-theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch (_) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Standalone specimen of references/charts.md. Values mirror tokens.css
-   (hex where tokens.css uses oklch) so the page opens without a build. */
+   (hex where tokens.css uses oklch) so the page opens without a build.
+   Dark values follow tokens.css section 4. */
 :root {
+  color-scheme: light;
+  --white: #fff; /* paper; the ring around a dot */
+  --raised: #fff;
+  --white-a: 255 255 255; /* glass fills */
+  --black-a: 0 0 0; /* hairlines, tracks, shadows */
   --canvas: #f5f5f7;
   --ink: #1d1d1f;
   --ink-strong: oklch(20.5% 0 0);
@@ -38,7 +51,49 @@
 
   --font-title: "Lato", system-ui, sans-serif;
   --font-sans: "Fira Sans", system-ui, sans-serif;
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(var(--black-a) / 0.05), 0 1px 2px -1px rgb(var(--black-a) / 0.05);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --white: oklch(20.5% 0 0);
+  --raised: oklch(37.1% 0 0);
+  --white-a: 38 38 38;
+  --black-a: 255 255 255;
+  --canvas: oklch(14.5% 0 0);
+  --ink: oklch(97% 0 0);
+  --ink-strong: oklch(98.5% 0 0);
+  --ink-glass: oklch(97% 0 0);
+  --ink-soft: oklch(92.2% 0 0);
+  --ink-subtle: oklch(87% 0 0);
+  --ink-muted: oklch(70.8% 0 0);
+  --ink-faint: oklch(55.6% 0 0);
+  --rule: oklch(37.1% 0 0);
+  --neutral-100: oklch(26.9% 0 0);
+  --neutral-300: oklch(43.9% 0 0);
+  --wash: oklch(26.9% 0 0);
+}
+:root[data-theme="dark"] ::selection { color: oklch(14.5% 0 0); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --white: oklch(20.5% 0 0);
+    --raised: oklch(37.1% 0 0);
+    --white-a: 38 38 38;
+    --black-a: 255 255 255;
+    --canvas: oklch(14.5% 0 0);
+    --ink: oklch(97% 0 0);
+    --ink-strong: oklch(98.5% 0 0);
+    --ink-glass: oklch(97% 0 0);
+    --ink-soft: oklch(92.2% 0 0);
+    --ink-subtle: oklch(87% 0 0);
+    --ink-muted: oklch(70.8% 0 0);
+    --ink-faint: oklch(55.6% 0 0);
+    --rule: oklch(37.1% 0 0);
+    --neutral-100: oklch(26.9% 0 0);
+    --neutral-300: oklch(43.9% 0 0);
+    --wash: oklch(26.9% 0 0);
+  }
+  :root:not([data-theme="light"]) ::selection { color: oklch(14.5% 0 0); }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -68,19 +123,19 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 .specimen { display: flex; flex-direction: column; gap: 10px; }
 .specimen > .label {
   font-size: 12px; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase;
-  color: rgb(29 29 31 / 0.4); padding: 0 16px;
+  color: var(--ink-muted); padding: 0 16px;
 }
 @media (min-width: 640px) { .specimen > .label { padding: 0 4px; } }
 
 /* Surfaces */
 .paper {
-  background: #fff; box-shadow: var(--shadow-sm);
+  background: var(--white); box-shadow: var(--shadow-sm);
   border-radius: 24px; padding: 24px;
 }
 .glass-card {
   position: relative; overflow: hidden; isolation: isolate;
-  border-radius: 24px; border: 1px solid rgb(0 0 0 / 0.05);
-  background: rgb(255 255 255 / 0.3); box-shadow: var(--shadow-sm);
+  border-radius: 24px; border: 1px solid rgb(var(--black-a) / 0.05);
+  background: rgb(var(--white-a) / 0.3); box-shadow: var(--shadow-sm);
   backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%);
   padding: 24px;
 }
@@ -88,17 +143,17 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 @media (max-width: 639px) { .paper, .glass-card { border-radius: 0; } }
 .glass-tint { position: absolute; inset: 0; z-index: -1; }
 .glow-blob { position: absolute; z-index: -1; border-radius: 9999px; }
-.glass-shine { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom right, rgb(255 255 255 / 0.2), transparent 50%); opacity: .6; }
+.glass-shine { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom right, rgb(var(--white-a) / 0.2), transparent 50%); opacity: .6; }
 
 /* Segmented control (components.css) */
-.segmented { display: inline-flex; border-radius: 8px; background: rgb(0 0 0 / 0.05); padding: 4px; }
+.segmented { display: inline-flex; border-radius: 8px; background: rgb(var(--black-a) / 0.05); padding: 4px; }
 .segmented button {
   font-family: var(--font-title); font-size: 14px; font-weight: 700; line-height: 20px;
   border: 0; background: transparent; color: var(--ink-subtle);
   border-radius: 6px; padding: 6px 12px; cursor: pointer; transition: color 150ms;
 }
 .segmented button:hover { color: var(--ink-strong); }
-.segmented button[aria-pressed="true"] { background: #fff; color: var(--ink-strong); box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); }
+.segmented button[aria-pressed="true"] { background: var(--raised); color: var(--ink-strong); box-shadow: 0 1px 3px 0 rgb(var(--black-a) / 0.1), 0 1px 2px -1px rgb(var(--black-a) / 0.1); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Chart chrome */
@@ -107,7 +162,7 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 .muted { color: var(--ink-muted); }
 .figure-hero { font-family: var(--font-title); font-weight: 700; letter-spacing: -0.025em; font-size: 60px; line-height: 1; color: var(--ink); }
 .figure-unit { font-size: 24px; font-weight: 400; color: var(--ink-muted); letter-spacing: 0; margin-left: 4px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; background: rgb(0 0 0 / 0.05); padding: 4px 12px; font-size: 14px; font-weight: 500; color: var(--ink-glass); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; background: rgb(var(--black-a) / 0.05); padding: 4px 12px; font-size: 14px; font-weight: 500; color: var(--ink-glass); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; list-style: none; }
 .legend button {
@@ -130,8 +185,8 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 .tip {
   position: absolute; top: 0; left: 0; pointer-events: none; z-index: 10;
   min-width: 148px; padding: 8px 12px; border-radius: 12px;
-  background: rgb(255 255 255 / 0.72); border: 1px solid rgb(0 0 0 / 0.05);
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  background: rgb(var(--white-a) / 0.72); border: 1px solid rgb(var(--black-a) / 0.05);
+  box-shadow: 0 4px 6px -1px rgb(var(--black-a) / 0.06), 0 2px 4px -2px rgb(var(--black-a) / 0.06);
   backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
   font-size: 14px; line-height: 20px; color: var(--ink-glass);
   opacity: 0; transform: translateY(2px); transition: opacity 150ms, transform 200ms;
@@ -147,7 +202,7 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 .sel-chip {
   position: absolute; top: -6px; transform: translateX(-50%); pointer-events: none; z-index: 9;
   white-space: nowrap; border-radius: 9999px; padding: 4px 12px; font-size: 13px; font-weight: 500;
-  background: rgb(255 255 255 / 0.8); border: 1px solid rgb(0 0 0 / 0.05); box-shadow: var(--shadow-sm);
+  background: rgb(var(--white-a) / 0.8); border: 1px solid rgb(var(--black-a) / 0.05); box-shadow: var(--shadow-sm);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink-glass); display: none;
 }
 
@@ -171,7 +226,7 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 .ranked .name { font-family: var(--font-title); font-weight: 700; font-size: 14px; color: var(--ink-glass); display: inline-flex; align-items: center; gap: 8px; }
 .ranked .share { font-size: 14px; color: var(--ink-muted); flex: 1; }
 .ranked .val { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
-.ranked .track { height: 6px; border-radius: 9999px; background: rgb(0 0 0 / 0.05); margin-top: 6px; overflow: hidden; }
+.ranked .track { height: 6px; border-radius: 9999px; background: rgb(var(--black-a) / 0.05); margin-top: 6px; overflow: hidden; }
 .ranked .fill { height: 100%; border-radius: 9999px; min-width: 6px; }
 .ranked .fill.zero { min-width: 0; }
 
@@ -193,17 +248,23 @@ h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; font-wei
 </head>
 <body>
 <main class="page">
-  <h1>Frost charts</h1>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+    <h1>Frost charts</h1>
+    <div class="segmented" id="theme" role="group" aria-label="Theme" style="margin:0 16px">
+      <button data-t="light">Light</button><button data-t="system">System</button><button data-t="dark">Dark</button>
+    </div>
+  </div>
 
   <section class="specimen">
     <div class="label">Hero figure · Multi-series line · Ranked bars · Part to whole · Stat tiles</div>
     <div class="grid-3">
       <div class="stack">
     <div class="glass-card hero">
-      <div class="glass-tint" style="background:linear-gradient(to bottom right, oklch(93.2% 0.032 255.585 / .3), oklch(97.7% 0.014 308.299 / .2), oklch(94.8% 0.028 342.258 / .3))"></div>
-      <div class="glow-blob" style="top:16px;left:16px;width:96px;height:96px;background:linear-gradient(to right, oklch(88.2% 0.059 254.128 / .2), oklch(91.7% 0.08 205.041 / .2));filter:blur(24px)"></div>
-      <div class="glow-blob" style="right:24px;bottom:16px;width:80px;height:80px;background:linear-gradient(to right, oklch(90.2% 0.063 306.703 / .15), oklch(89.9% 0.061 343.231 / .15));filter:blur(16px)"></div>
-      <div class="glow-blob" style="top:32px;right:16px;width:64px;height:64px;background:linear-gradient(to right, oklch(94.5% 0.129 101.54 / .15), oklch(90.1% 0.076 70.697 / .15));filter:blur(16px)"></div>
+      <!-- Theme-safe recipe: mid-tone stops, so the card reads on both canvases. -->
+      <div class="glass-tint" style="background:linear-gradient(to bottom right, oklch(62.3% 0.214 259.815 / .08), oklch(62.7% 0.265 303.9 / .04), oklch(65.6% 0.241 354.308 / .08))"></div>
+      <div class="glow-blob" style="top:16px;left:16px;width:96px;height:96px;background:linear-gradient(to right, oklch(62.3% 0.214 259.815 / .15), oklch(60.9% 0.126 221.723 / .15));filter:blur(24px)"></div>
+      <div class="glow-blob" style="right:24px;bottom:16px;width:80px;height:80px;background:linear-gradient(to right, oklch(62.7% 0.265 303.9 / .15), oklch(65.6% 0.241 354.308 / .15));filter:blur(16px)"></div>
+      <div class="glow-blob" style="top:32px;right:16px;width:64px;height:64px;background:linear-gradient(to right, oklch(68.1% 0.162 75.834 / .15), oklch(70.5% 0.213 47.604 / .15));filter:blur(16px)"></div>
       <div class="glass-shine"></div>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px">
         <div>
@@ -510,7 +571,7 @@ function drawUsage(v) {
   });
   const hover = el("g", { opacity: 0 }, svg);
   const cross = el("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, "shape-rendering": "crispEdges" }, hover);
-  const dots = v.series.map(s => el("circle", { r: 4, fill: color(s), stroke: "#fff", "stroke-width": 2 }, hover));
+  const dots = v.series.map(s => el("circle", { r: 4, fill: color(s), stroke: css("--white"), "stroke-width": 2 }, hover));
   const tip = tooltip(plot);
   track(plot, svg, n, x, i => {
     hover.setAttribute("opacity", 1);
@@ -581,7 +642,7 @@ function renderWhole(total) {
     const pts = s.map((v, j) => [2 + (W - 6) * j / (s.length - 1), 4 + (H - 8) * (1 - v / mx)]);
     el("path", { d: monotone(pts), fill: "none", stroke: css("--ink-faint"), "stroke-width": 1.5, "stroke-linecap": "round" }, svg);
     const [lx, ly] = pts[pts.length - 1];
-    el("circle", { cx: lx, cy: ly, r: 3, fill: css("--ink-glass"), stroke: "#fff", "stroke-width": 1.5 }, svg);
+    el("circle", { cx: lx, cy: ly, r: 3, fill: css("--ink-glass"), stroke: css("--white"), "stroke-width": 1.5 }, svg);
   });
 }
 
@@ -635,10 +696,10 @@ function renderWeight() {
   el("path", { d: line, fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
   // Endpoint: the one value labeled on the plot.
   const [ex, ey] = pts[n - 1];
-  el("circle", { cx: ex, cy: ey, r: 4, fill: c, stroke: "#fff", "stroke-width": 2 }, svg);
+  el("circle", { cx: ex, cy: ey, r: 4, fill: c, stroke: css("--white"), "stroke-width": 2 }, svg);
   const hover = el("g", { opacity: 0 }, svg);
   const cross = el("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, "shape-rendering": "crispEdges" }, hover);
-  const dot = el("circle", { r: 4, fill: c, stroke: "#fff", "stroke-width": 2 }, hover);
+  const dot = el("circle", { r: 4, fill: c, stroke: css("--white"), "stroke-width": 2 }, hover);
   const tip = tooltip(plot);
   let chip = plot.querySelector(".sel-chip");
   if (!chip) { chip = document.createElement("div"); chip.className = "sel-chip"; plot.appendChild(chip); }
@@ -650,7 +711,7 @@ function renderWeight() {
     // Selection wears the accent, exactly like text selection.
     el("rect", { x: x(a), y: m.t, width: x(b) - x(a), height: H - m.t - m.b, fill: css("--accent"), "fill-opacity": 0.45 }, selG);
     [a, b].forEach(i => el("line", { x1: x(i), x2: x(i), y1: m.t, y2: H - m.b, stroke: css("--accent"), "stroke-width": 1.5 }, selG));
-    [a, b].forEach(i => el("circle", { cx: x(i), cy: y(data[i].v), r: 4, fill: c, stroke: "#fff", "stroke-width": 2 }, selG));
+    [a, b].forEach(i => el("circle", { cx: x(i), cy: y(data[i].v), r: 4, fill: c, stroke: css("--white"), "stroke-width": 2 }, selG));
     const dv = data[b].v - data[a].v, dd = b - a;
     chip.innerHTML = `${fmtDay(data[a].d)} → ${fmtDay(data[b].d)} · <b style="font-weight:600;color:var(--ink)">${dv > 0 ? "+" : dv < 0 ? "−" : ""}${Math.abs(dv).toFixed(1)} kg</b> in ${dd} d`;
     chip.style.display = "block";
@@ -715,14 +776,14 @@ function renderQuota() {
   // Now marker
   el("line", { x1: x(nowH), x2: x(nowH), y1: m.t, y2: H - m.b, stroke: css("--ink-faint"), "stroke-width": 1, "shape-rendering": "crispEdges" }, svg);
   el("text", { x: x(nowH) - 6, y: H - m.b - 8, "text-anchor": "end", style: "fill:var(--ink-subtle);font-weight:500" }, svg).textContent = "Now";
-  el("circle", { cx: x(nowH), cy: y(56), r: 4, fill: c, stroke: "#fff", "stroke-width": 2 }, svg);
+  el("circle", { cx: x(nowH), cy: y(56), r: 4, fill: c, stroke: css("--white"), "stroke-width": 2 }, svg);
   resets.forEach((h, i) => {
     const top = proj.filter(p => p[0] === h).pop()[1];
     el("text", { x: x(h), y: y(top) - 8, "text-anchor": "middle", style: "fill:var(--ink-subtle)" }, svg).textContent = i === 0 ? "+49%" : "+45%";
   });
   const hover = el("g", { opacity: 0 }, svg);
   const cross = el("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, "shape-rendering": "crispEdges" }, hover);
-  const dot = el("circle", { r: 4, fill: c, stroke: "#fff", "stroke-width": 2 }, hover);
+  const dot = el("circle", { r: 4, fill: c, stroke: css("--white"), "stroke-width": 2 }, hover);
   const tip = tooltip(plot);
   const all = [...rec, ...proj.slice(1)];
   track(plot, svg, all.length, i => x(all[i][0]), i => {
@@ -784,6 +845,20 @@ document.getElementById("swatches").innerHTML = [
   ["series-1", "blue-500"], ["series-2", "orange-500"], ["series-3", "pink-500"], ["series-4", "cyan-600"],
   ["series-5", "purple-500"], ["series-6", "yellow-600"], ["series-other", "ink-faint"], ["series-total", "ink-glass"],
 ].map(([t, p]) => `<div class="sw"><i style="background:var(--${t})"></i><div><b>${t}</b><span>${p}</span></div></div>`).join("");
+
+/* ---------------- Theme ---------------- */
+// SVG marks here take colors read at draw time, so a theme switch
+// redraws every chart.
+const themeButtons = document.querySelectorAll("#theme button");
+function pressTheme(t) { themeButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t))); }
+function redraw() { renderUsage(); renderWeight(); renderQuota(); renderRequests(); renderEmpty(); }
+themeButtons.forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("frost-theme", t); } catch (_) {}
+  pressTheme(t); redraw();
+});
+pressTheme(document.documentElement.dataset.theme || "system");
 
 onResize(document.getElementById("usage-plot"), renderUsage);
 onResize(document.getElementById("weight-plot"), renderWeight);

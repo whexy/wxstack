@@ -60,7 +60,13 @@
 
   /* A button: hover or focus emphasizes its series. */
   .chart-legend-item {
-    @apply text-ink-subtle hover:text-ink-strong focus-visible:outline-accent inline-flex items-center gap-1.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2;
+    @apply text-ink-subtle hover:text-ink-strong focus-visible:outline-accent inline-flex items-center gap-1.5 font-medium transition-[color,opacity] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  /* While one series is emphasized, the other items fade. Set
+     chart-legend-dim on the list and chart-legend-on on the item. */
+  .chart-legend-dim .chart-legend-item:not(.chart-legend-on) {
+    @apply opacity-45;
   }
 
   .chart-legend-value {
@@ -133,8 +139,14 @@
     @apply text-ink-muted text-sm;
   }
 
+  /* A stat whose meaning needs a sentence carries it in `title`; the
+     dotted label says there is one. */
+  .stat[title] .stat-label {
+    @apply cursor-help underline decoration-dotted underline-offset-3;
+  }
+
   .stat-value {
-    @apply font-title text-ink mt-0.5 text-2xl font-bold tracking-tight;
+    @apply font-title text-ink mt-0.5 truncate text-2xl font-bold tracking-tight;
   }
 
   .stat-note {
@@ -170,7 +182,7 @@
   /* Grow inline (`flex: <share> 1 0`); fill from the neutral ramp or a
      series. A label goes inside only when it fits. */
   .whole-part {
-    @apply flex min-w-1 items-center rounded-md pl-2 text-xs font-semibold whitespace-nowrap text-white transition-opacity duration-200;
+    @apply text-on-hue flex min-w-1 items-center rounded-md pl-2 text-xs font-semibold whitespace-nowrap transition-opacity duration-200;
   }
 
   .whole:hover > .whole-part:not(:hover) {

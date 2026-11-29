@@ -1,19 +1,16 @@
----
-name: frost-review
-description: Review a screen, diff or PR against the Frost design language (www.whexy.com) with a fixed checklist of search commands and yes/no checks, and report pass/fail per check. Use after building UI in a Frost project, or when asked to review or audit a Frost screen.
----
-
 # Review a screen against Frost
 
-Run every check below, in order, and report every check, including
-the ones that pass. Do not skip a check because it "obviously" passes,
-and do not add checks of your own; put other observations under
-"Notes" in the report.
+A fixed checklist of search commands and yes/no checks, with a
+pass/fail report. Run every check below, in order, and report every
+check, including the ones that pass. Do not skip a check because it
+"obviously" passes, and do not add checks of your own; put other
+observations under "Notes" in the report.
 
-Reference files are in the `frost` skill. Load the `frost` skill by name; these paths are inside its directory:
-`references/foundations.md` (including the **Off-scale values** table),
-`references/components.md`, `references/blocks.md`,
-`references/charts.md`, `references/open-questions.md`.
+Reference files: [foundations.md](foundations.md) (including the
+**Off-scale values** table), [components.md](components.md), the
+screen's mode ([content.md](content.md) or
+[dashboard.md](dashboard.md)), [charts.md](charts.md),
+[open-questions.md](open-questions.md).
 
 ## Results
 
@@ -41,6 +38,11 @@ Pick the mode from the request:
 
 Never review `styles/frost/**`; those files are the shared system.
 Write the file list into the report.
+
+Name the screen's **mode**, content or dashboard
+([build-page.md](build-page.md#1-pick-the-mode)). Checks marked with a
+mode apply to that mode only. A screen whose mode is unclear is
+**ask**.
 
 Set `FILES` to that list. Every command below runs as written, with
 ripgrep (`rg`), from the project root.
@@ -87,8 +89,9 @@ rg -no '\b(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|
   | rg -v ':(blue-(100|200|500|600)|cyan-(200|600)|purple-(50|200|500)|pink-(100|200|500)|yellow-(200|600)|orange-(100|200|500|600)|red-(50|100|200|500|700))$'
 ```
 
-Any hit fails: tokens.css does not declare it, so the class generates
-no CSS.
+Any hit fails: either tokens.css does not declare it, so the class
+generates no CSS, or it is a status primitive (`emerald`, `amber`,
+`red-300`) that pages reach only through the status tokens.
 
 **C5 Hue used for meaning**
 
@@ -97,8 +100,9 @@ rg -no '\b(text|bg|border|ring|outline|fill|stroke|shadow|decoration)-(red|orang
 ```
 
 Pass only: the icon color inside an `icon-tile` (`text-red-700` in the
-series card). Any other hit fails; if it signals status, **ask** (Q2).
-A chart entity takes its `series-N` token, never the hue behind it.
+series card). Any other hit fails. A state takes a status class or
+token (`status-warn`, `text-danger-ink`); a chart entity takes its
+`series-N` token, never the hue behind it.
 
 **C6 Primitive instead of semantic**
 
@@ -127,13 +131,16 @@ rg -noP '(?<![\w-])(rounded(?:-(?:xs|sm|4xl))?(?![\w-])|shadow-(?:xs|lg|xl|2xl|i
 
 Any hit fails: these generate no CSS, or exceed the 1.02 lift.
 
-**C9 Dark mode**
+**C9 Theme-specific code**
 
 ```sh
 rg -n -e 'dark:' -e 'prefers-color-scheme' $FILES
 ```
 
-Any hit is **ask** (Q1).
+Any hit fails: pages follow the theme through tokens. Pass only a
+script that reads the stored theme and sets `data-theme` on `<html>`
+(setup.md, step 5). If the screen needs a value that differs by theme
+and no token has it, **ask**.
 
 **C10 Font families**
 
@@ -150,9 +157,9 @@ rg -noP '(?<![\w-])font-[a-z]+\b' $FILES \
 rg -no '\bmax-w-[a-z0-9]+' $FILES | rg -v ':max-w-(content|full|none)$'
 ```
 
-Pass only: `max-w-xs` on bubbles, `max-w-xl` on embeds, `max-w-4xl` on
-Quote and the 404 page. `max-w-175` on the Notion page is **known**.
-Anything else fails.
+Pass only: `max-w-xs` on bubbles and on a Breakdown table's
+`rank-track`, `max-w-xl` on embeds, `max-w-4xl` on Quote and the 404
+page. `max-w-175` on the Notion page is **known**. Anything else fails.
 
 **C13 Series color on text**
 
@@ -162,17 +169,31 @@ rg -no '\btext-series-[a-z0-9]+' $FILES
 
 Any hit fails: series colors mark keys and marks; text stays `ink-*`.
 
-**C12 Focus ring**
+**C12 Focus ring removed**
 
 ```sh
-rg -n '<(button|a|Link)\b|onClick=' $FILES
+rg -n -e 'outline-none' -e 'outline-0' -e 'outline: *none' $FILES
 ```
 
-For each element found: pass if its class list has `btn-glass`,
-`btn-solid`, `nav-link`, `segmented-item`, `chart-legend-item` or
-`focus-visible:outline-accent`, or it is a link inside Prose. List row,
-Numbered row and TOC links without it are **known** (Q11). Otherwise
-fail.
+Any hit fails: the base layer gives every focusable element the accent
+ring, and nothing may take it away.
+
+**C14 Borrowed from the other mode**
+
+Content mode:
+
+```sh
+rg -n -e 'status-(ok|warn|danger)' -e '\b(badge|notice|toast|meter|error-text|canvas-glow|busy-fade|busy-spin|data-table|btn-ghost|switch|drawer)\b' -e '(text|bg|border)-(ok|warn|danger)' $FILES
+```
+
+Dashboard mode:
+
+```sh
+rg -n -e '\bprose\b' -e 'Depth3D' -e '\b(panel|nav-link|bubble|max-w-content)\b' $FILES
+```
+
+Any hit fails, unless the user asked for that piece; then **ask** to
+confirm it is meant.
 
 C6 mapping:
 
@@ -202,11 +223,11 @@ the rule says **ask**.
 
 | ID | Question |
 | -- | -------- |
-| S1 | Can every section of the screen be named as a block from blocks.md? Write the stack (e.g. `Page shell › Site header › space-y-8 [Profile hero, Entry list]`). A section with no block → **ask** |
-| S2 | Is all long-form text (more than one paragraph) on `paper`, never on `glass-card` or `panel`? |
+| S1 | Can every section of the screen be named as a block of its mode (content.md, dashboard.md, or a chart block in charts.md)? Write the stack (e.g. `Page shell › Site header › space-y-8 [Profile hero, Entry list]`). A section with no block → **ask** |
+| S2 | Is all long-form text (more than one paragraph), every table and every form on an opaque surface (`paper`, `dialog`, `drawer`, `popover`), never on `glass-card` or `panel`? |
 | S3 | In every decorated card, are decorations in the order tint → blobs → shine, at `-z-10` (shine without z-index), with content wrapped in `relative z-10`? Tint opacity ≤ `/40`, blob opacity `/15`–`/30`? |
 | S4 | Do page-level surfaces go square edge to edge below `sm` (`max-sm:rounded-none` on `glass-card`, or `panel`/`paper`), and does each nested surface use a smaller radius than its parent? |
-| S5 | Does every component appear at a documented variant, and does every state it renders appear in that component's states table in components.md? An invented pressed/disabled/loading/empty state → **ask** (Q10, Q15) |
+| S5 | Does every component appear at a documented variant, and does every state it renders appear in that component's states table in components.md? An invented pressed state → **ask** (Q10) |
 | S6 | Is every state truthful: the current/active item, `aria-current`, labels, counts and fallback notes derived from the same data that decides them (no hardcoded "current", no label that can disagree with the state it describes)? |
 | S7 | Is `accent` used only for link highlighting, focus rings, selection and a selected chart range? |
 | S8 | At most one `Depth3D` and at most one `btn-solid` per group of actions on the screen? |
@@ -215,11 +236,14 @@ the rule says **ask**.
 | S11 | Is every chart a form from the "Pick the form" table in charts.md, on `paper`, with a single y-axis, and no pie, donut or 3D? |
 | S12 | Do chart entities take `series-N` in slot order, keep the same slot everywhere on the screen, stop at 6 plus `series-other` (3 for scatter-like forms), with totals in `series-total` and no status color? |
 | S13 | Does every chart with 2+ series have a legend (and one series none), label only the endpoint or a few marks, show the tooltip on hover and on keyboard focus, and compute its figure, legend totals and stats from the same data as its plot? |
+| S14 | Dashboard: does every status class mark the state of something (not identity, decoration or a greeting), and does the same state look the same everywhere on the screen? |
+| S15 | Dashboard: while data loads, does the page keep its content (`aria-busy` on the shell, `busy-fade`, `busy-spin`) rather than blanking or showing skeletons, and does a newer request's answer always win over an older one? |
+| S16 | Are SVG chart marks colored through CSS variables, so a theme switch restyles them without a redraw (or does the chart redraw on a theme change)? |
 
 ## 3. Visual check
 
 Do this when the project can run (`dev` server or a build). Otherwise
-mark V1–V4 "not run" with the reason.
+mark V1–V5 "not run" with the reason.
 
 | ID | Check |
 | -- | ----- |
@@ -227,13 +251,15 @@ mark V1–V4 "not run" with the reason.
 | V2 | At 768px: page-level cards are rounded with gutters; content stays within a 720px column, except on a Dashboard shell page |
 | V3 | Hover one `btn-glass`: it lifts slightly and brightens. Press Tab to the first link or button: an accent (dusty-rose) outline ring appears |
 | V4 | Charts only, at 390px: x-axis labels never touch, the tooltip stays inside the card, and the chart card is square and edge to edge. At 1280px on a Dashboard shell page: cards sit in the grid and no plot overflows its card |
+| V5 | With `data-theme="dark"` on `<html>`, at 390px and 1280px: all text is legible, no white surface or black hairline is left over, decorations are deep glows rather than a milky haze, a glass button and the selected segment are lighter than their card, and status text is the light `-ink` shade. Then remove the attribute and check the system theme is followed |
 
-Take a screenshot at each width and attach or link it.
+Take a screenshot at each width, in each theme, and attach or link it.
 
 ## 4. Report
 
 ```
 Frost review — <diff mode|screen mode>: <target>
+Mode: <content|dashboard>
 Files: <list>
 Stack: <S1 stack>
 
@@ -241,7 +267,7 @@ Stack: <S1 stack>
 | --- | ------ | --------------- | --- |
 | C1  | pass   |                 |     |
 | C2  | fail   | app/x.tsx:12    | `p-[18px]` → `p-4` |
-| ... (every check C1–C13, S1–S13, V1–V4) |
+| ... (every check C1–C14, S1–S16, V1–V5) |
 
 Open questions hit: <Q numbers, or none>
 Notes: <anything else, or none>

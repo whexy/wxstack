@@ -2,18 +2,36 @@
 
 Every value here is defined in [`../assets/tokens.css`](../assets/tokens.css).
 This page says what each value is for and where www.whexy.com uses it.
-"Site" below means the whexy/blog-1999 source.
+"Site" below means the whexy/blog-1999 source; "(dashboard)" marks
+what the user decided for [dashboard mode](dashboard.md) ahead of the
+site. Everything here is shared by both modes unless marked.
+
+Contents: [Colors](#colors) · [Typography](#typography) ·
+[Spacing](#spacing) · [Radius](#radius) ·
+[Shadow, blur, depth](#shadow-blur-depth) · [Motion](#motion) ·
+[Layout](#layout) · [Light and dark](#light-and-dark) ·
+[Off-scale values](#off-scale-values-found-on-the-site)
 
 ## The look in one paragraph
 
-Frost is light glassmorphism on an Apple-like canvas. The page is a flat
+Frost is glassmorphism on an Apple-like canvas. The page is a flat
 light gray. Chrome and cards are frosted glass (translucent white, blur,
 150% backdrop saturation) with a hairline `black/5` border, a faint
 `shadow-sm shadow-black/5`, and soft colored blobs glowing behind them.
 Long-form reading sits on opaque white paper. Text and controls stay
 neutral; the one functional color is a dusty rose (`#eecfcf`) used as a
-link highlighter, focus ring and selection color. Everything lives in a
-single centered 720px column, which goes edge to edge on phones.
+link highlighter, focus ring and selection color.
+
+It comes in two modes on the same tokens. [Content](content.md) is the
+blog: one centered 720px column that goes edge to edge on phones,
+paper for words, decoration in one place, motion only on hover.
+[Dashboard](dashboard.md) is the instrument: full width, glows behind
+the page, status colors, controls that answer at once.
+
+The dark theme is the same page with the lights off: the gray ramp
+mirrors, so the canvas turns near-black, paper and glass turn dark gray,
+hairlines turn white at the same low opacity, and the colored glows
+behind the glass carry the depth.
 
 ## Colors
 
@@ -25,9 +43,11 @@ single centered 720px column, which goes edge to edge on phones.
 | `black-readable`      | `#1d1d1f`             | Ink                                                |
 | `secondary`           | `#f6f6f6`             | Hover wash                                         |
 | `highlight`           | `#eecfcf`             | Dusty rose, the brand accent                       |
-| `neutral-50`…`900`    | Tailwind neutral      | The only gray ramp (chroma 0)                      |
+| `neutral-50`…`900`    | Tailwind neutral      | The only gray ramp (chroma 0); mirrored in dark    |
+| `neutral-950`         | `oklch(14.5% 0 0)`    | The dark canvas and the scrim. Never flips         |
 | `white`, `black`      | `#fff`, `#000`        | Glass fills (`white/20`…`/80`), hairlines (`black/5`, `/10`) |
 | Decorative palette    | Tailwind values       | blue 100/200/500/600, cyan 200/600, purple 50/200/500, pink 100/200/500, yellow 200/600, orange 100/200/500/600, red 50/100/200/500/700 |
+| Status palette        | Tailwind values       | emerald 300/500/700, amber 300/500/700, red 300 (+ red 500/700). Only through the status tokens |
 
 `tokens.css` resets Tailwind's color, radius and shadow ramps to
 `initial`, so `text-gray-500`, `bg-green-600`, `rounded-sm` or
@@ -69,10 +89,31 @@ uses for that job.
 | `series-total`   | `neutral-800`    | Chart values of no one entity (totals)                        | Charts only                                         |
 | `series-muted`   | `neutral-300`    | Chart series pushed back while another is emphasized          | Charts only                                         |
 | `axis`           | `neutral-300`    | Chart baseline, crosshair, marker hairlines                   | Charts only                                         |
+| `line`           | `black/5`        | Glass border, table rule, drawer edge (dashboard)                   | Same value as the site's `border-black/5`           |
+| `line-strong`    | `black/10`       | Input border, switch track, glass button border in dark (dashboard) | |
+| `fill`           | `black/5`        | Track, idle wash, badge and chip ground (dashboard)                 | Same value as `bg-black/5` on the segmented track   |
+| `raised`         | `white` · dark `neutral-200` | The selected segment (dashboard)                       | `segmented-active` |
+| `ok` · `ok-ink`  | `emerald-500` · `emerald-700` (dark `emerald-300`) | Healthy, done, within limits (dashboard) | |
+| `warn` · `warn-ink` | `amber-500` · `amber-700` (dark `amber-300`) | Near a limit, needs attention, partial data (dashboard) | |
+| `danger` · `danger-ink` | `red-500` · `red-700` (dark `red-300`) | Failed, over a limit, destructive action (dashboard) | |
+| `on-hue`         | `#fff` in both themes | Text on a saturated fill: author bubble, danger button, active numbered badge, labels inside a segmented whole | `bubble-me` |
+| `on-accent`      | `neutral-950`    | Text on an accent fill where text is light (dark `::selection`) | |
 
-**Undecided, check with the user first:** status colors
-(success/warning/danger/info), a darker accent, dark mode. The site has
-none of them. See [open-questions.md](open-questions.md).
+**Status colors** mark state and nothing else: a dot, bar or border in
+the bare color, text in its `-ink` token, a wash at 12–16% (`badge`,
+`chip`, `notice` with `status-ok|warn|danger`). They never mark
+identity (that is a series slot) or decorate. There is no info color:
+a neutral notice is information. Chart marks never take a status color;
+a meter may, when its share is a state.
+
+**Line and fill.** `line`, `line-strong` and `fill` name the hairlines
+Frost writes as `black/5` and `black/10`. Write the token in new code;
+existing components keep `border-black/5`, which is the same value in
+both themes.
+
+**Undecided, check with the user first:** a darker accent, an info
+color, and the selected chart range in dark. See
+[open-questions.md](open-questions.md).
 
 The site also mutes text with opacity (`opacity-60` post summaries,
 `opacity-80` captions, `text-black-readable/80` hero subtitle,
@@ -90,6 +131,27 @@ Surfaces are component classes, not colors (`components.css`):
 | Long-form reading            | `paper`       | Opaque `bg-white`, `shadow-sm shadow-black/5`, `sm:rounded-3xl` |
 | Sticky header                | `header-bar`  | `bg-white/80` blur-sm saturate-150, `z-50`                     |
 | Hover wash                   | `secondbg`    | `bg-wash/90`, `border-black/10`, `backdrop-blur`               |
+| Glows behind a dashboard     | `canvas-glow` on `<body>` | Two 512px gradient circles, `blur-3xl`, fixed: pink→orange top left, blue→purple right (dashboard) |
+| Menu, dialog, drawer         | `popover`, `dialog`, `drawer` | Opaque `bg-white`, `shadow-md`; text and forms never float on glass (dashboard) |
+
+`canvas-glow` gives every glass surface color to frost, which is most
+of what makes a dashboard feel alive, and in dark it is the only color
+behind the page. Dashboard mode only; content pages keep the flat
+canvas, as on the site.
+
+### Decorations in both themes
+
+Two recipes, one per mode, and both read in both themes:
+
+| Recipe | Mode | Tint | Blobs |
+| ------ | ---- | ---- | ----- |
+| Pastel (the site's) | Content: Profile hero, Error card, Series card | `from-blue-100/30 via-purple-50/20 to-pink-100/30` | `from-blue-200/20 to-cyan-200/20`, `from-purple-200/15 to-pink-200/15`, `from-yellow-200/15 to-orange-200/15` |
+| Mid-tone | Dashboard: Metric hero, App header | `from-blue-500/8 via-purple-500/4 to-pink-500/8` | `from-blue-500/15 to-cyan-600/15` (h-24, `blur-xl`), `from-purple-500/15 to-pink-500/15`, `from-yellow-600/15 to-orange-500/15` (h-20/h-16, `blur-lg`); App header `from-pink-500/20 to-orange-500/15` and `from-blue-500/15 to-purple-500/20`, h-32, `blur-2xl` |
+
+In dark, `tokens.css` turns each pastel step (50–200) into its
+mid-tone hue at reduced strength, so the pastel recipe lands close to
+the mid-tone one: a deep colored glow, never a milky haze. Neither
+recipe needs a `dark:` class.
 
 ## Typography
 
@@ -130,7 +192,8 @@ Weight and tracking:
 
 ## Spacing
 
-Tailwind's 4px scale. Values in use: `0.5 1 1.5 2 3 4 5 6 7 8 10 12 16`.
+Tailwind's 4px scale. Values in use: `0.5 1 1.5 2 3 4 5 6 7 8 10 12 16`,
+plus `4.5` (18px) for the icon in an icon-only ghost button.
 
 Page rhythm:
 
@@ -144,7 +207,10 @@ Page rhythm:
 | Paper / prose                    | `py-10 sm:px-8` / `px-4`                      |
 | Inner card (series)              | `p-6`, outer `m-4`, header-to-list `mb-6`, rows `space-y-2` |
 | Row                              | `px-4 py-3 gap-3`                             |
-| Button                           | `px-4 py-2 gap-2`                             |
+| Button                           | `px-4 py-2 gap-2`; ghost `px-3 py-2`; icon-only `p-2`; small `px-3 py-1` |
+| Dashboard card (`paper`/`glass-card`) | `flex flex-col gap-4 p-4 sm:p-6`; Metric hero `p-6 lg:p-8` |
+| App header                       | `px-6 py-4 gap-3`                             |
+| Dashboard shell                  | `gap-6` between header, notice and content; `gap-8` between cards |
 
 ## Radius
 
@@ -183,9 +249,10 @@ square and edge-to-edge below `sm` (`max-sm:rounded-none`, built into
 
 | Duration                     | Use                                                               |
 | ---------------------------- | ----------------------------------------------------------------- |
-| `duration-150`               | Color changes on links, nav, segments                             |
-| `duration-200`               | Everything else: button lift, row background, title color, opacity |
+| `duration-150`               | Color changes on links, nav, segments, switch track               |
+| `duration-200`               | Everything else: button lift, row background, title color, opacity, switch thumb, meter width, the busy fade |
 | `transition-*` (no duration) | Tailwind's default 150ms                                          |
+| 900ms linear, infinite       | The spinning refresh icon while data loads (`busy-spin`, dashboard) |
 
 - Lifts never exceed `hover:scale-[1.02]` (the only arbitrary value
   allowed outside the flagged list).
@@ -194,13 +261,19 @@ square and edge-to-edge below `sm` (`max-sm:rounded-none`, built into
 - `Depth3D` (react-spring) tilts the hero and error cards toward the
   cursor: `perspective(1000px)`, scale `0.96` while hovered, `hardness`
   60 on the hero, 20 on the error card.
-- Smooth scrolling (TOC) honors `prefers-reduced-motion`.
+- Smooth scrolling (TOC) honors `prefers-reduced-motion`, and the base
+  layer in `components.css` zeroes every CSS transition and animation
+  under it. Depth3D's spring is JavaScript and is not covered (open
+  question).
+- Content mode moves only when the pointer asks. Dashboard mode adds
+  loading, live data and moving controls, all in
+  [dashboard.md](dashboard.md#dynamics).
 
 ## Layout
 
-- One column: `max-w-content` (720px), centered. Exception: chart
-  pages use the full-width Dashboard shell
-  ([charts.md](charts.md#dashboard-shell)).
+- Content mode: one column, `max-w-content` (720px), centered.
+  Dashboard mode: the full-width
+  [Dashboard shell](dashboard.md#dashboard-shell).
 - Breakpoints are Tailwind's defaults. `sm` (640): surfaces become
   rounded cards with gutters. `md` (768): hero goes side by side,
   prose goes `prose-lg`. `lg` (1024): hero padding grows. `xl` (1280):
@@ -209,10 +282,56 @@ square and edge-to-edge below `sm` (`max-sm:rounded-none`, built into
 
 ## Light and dark
 
-Light only. There is no `dark:` variant, no `prefers-color-scheme`
-handling, and the Notion renderer is pinned to `darkMode={false}`. Code
-blocks are the only dark surface. Dark mode is an open question; do not
-add it unasked.
+Both modes have both themes, and nothing in a page decides which one it
+is. The site itself still ships light only; the user decided the dark
+theme for all of Frost ahead of it.
+
+- **Which theme.** The system's `prefers-color-scheme`, unless `<html>`
+  carries `data-theme="light"` or `data-theme="dark"`, which wins. A
+  theme switch, if the product has one, sets or removes that attribute
+  and stores the choice ([setup.md](setup.md#5-dark-mode)). Set it on
+  `<html>` only: tokens resolve there, so a dark subtree is not
+  supported.
+- **How it works.** Section 4 of `tokens.css` mirrors the neutral ramp,
+  swaps `white` and `black`, and turns the pastel decorative steps into
+  mid-tones. Every component reads those, so glass, paper, hairlines,
+  ink and glows turn together. The accent, the 500/600 hues, the chart
+  series and the status hues keep their values.
+- **Pages never write `dark:`** or `prefers-color-scheme`. A value that
+  must differ by theme is a token (`raised`, the status `-ink` tokens,
+  `on-accent`); if none fits, ask. `components.css` uses `dark:` only
+  where a light recipe means "lighter" (`btn-glass`) or for text on the
+  accent.
+- **What stays fixed.** `on-hue` (white on a saturated fill),
+  `neutral-950` (scrim), the accent, and code blocks (gruvbox is dark in
+  both; in dark it sits a step lighter than the paper).
+
+| Role | Light | Dark |
+| ---- | ----- | ---- |
+| Canvas | `#f5f5f7` | `oklch(14.5% 0 0)` |
+| Paper, popover, dialog (`white`) | `#fff` | `oklch(20.5% 0 0)` |
+| Glass (`white/30`) | translucent white | translucent dark gray |
+| Hairline (`black/5`, `line`) | black at 5% | white at 5% |
+| Ink | `#1d1d1f` | `oklch(97% 0 0)` |
+| Prose body · headings | `neutral-700` · `neutral-900` | 92.2% · 98.5% (the mirrored ramp, set in `components.css`) |
+| Link | rose highlighter band; fills on hover | same band; on hover the text turns `on-accent` |
+| Pastel glows (content) | pastel at /15–/30 | deep mid-tone at ≈9–15% |
+| Selected segment (`raised`) | white | `neutral-200` (37.1%) |
+| Glass button | `white/20` fill, `white/30` border | `fill`, `line-strong` border |
+| Status text (`-ink`) | 700 step | 300 step |
+| Selection | rose, ink text | rose, `on-accent` text |
+
+Per mode:
+
+- **Content** stays calm in dark: paper is one step above the canvas,
+  prose is light gray rather than white, the identity card's glow is a
+  deep tint, and nothing else gains color. The Notion page passes
+  `darkMode` to its renderer when the resolved theme is dark.
+- **Dashboard** gets its depth from `canvas-glow` and the mid-tone
+  glows, and its state from the status `-ink` tokens
+  ([dashboard.md](dashboard.md#dark)).
+
+Check every screen in both themes; the review's visual check does.
 
 ## Off-scale values found on the site
 

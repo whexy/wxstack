@@ -19,13 +19,26 @@ from it with the `skills` CLI, like any other skill repository.
 
 ## Frost
 
-Frost documents www.whexy.com as it ships
-([whexy/blog-1999](https://github.com/whexy/blog-1999)); it invents nothing
-the user has not decided. Charts are the one part decided ahead of the
-site; when the site ships charts, bring `references/charts.md` in line.
+Frost is one skill, `skills/frost`. It documents www.whexy.com as it
+ships ([whexy/blog-1999](https://github.com/whexy/blog-1999)); it
+invents nothing the user has not decided. Its content mode is the site.
+
+The user decided some parts ahead of the site:
+
+- Charts (`references/charts.md`).
+- From a usage dashboard built on Frost: dashboard mode, the dark
+  theme of both modes, the status colors, the line/fill/raised tokens,
+  and the dashboard components and states (`references/dashboard.md`,
+  the dashboard entries in `components.md`).
+
+When the site ships any of these itself, bring Frost in line with the
+site, and ask the user where the site and the decided version differ.
+
 When an open question is answered, move the decision into `tokens.css`,
 `components.md` or `AGENTS.frost.md` and delete the question. When the
-site's design changes, update Frost in step.
+site's design changes, update Frost in step. After changing a Frost
+stylesheet or a specimen's markup, regenerate `assets/specimen.css`
+(the command is in `assets/specimen.src.css`).
 
 ## Verify
 

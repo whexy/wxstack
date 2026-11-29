@@ -3,7 +3,9 @@
 How Frost draws data. www.whexy.com has no charts; everything here is
 the user's decision, made on a specimen of every pattern below:
 [`../assets/charts-specimen.html`](../assets/charts-specimen.html)
-(open it in a browser; it is interactive).
+(open it in a browser; it is interactive and has a theme switch).
+Charts live mostly in [dashboard mode](dashboard.md); a content page
+may carry one Chart card in its column.
 
 Files: classes in [`../assets/charts.css`](../assets/charts.css),
 geometry helpers in [`../assets/charts.ts`](../assets/charts.ts),
@@ -12,7 +14,8 @@ series tokens in [`../assets/tokens.css`](../assets/tokens.css).
 Contents: [Principles](#principles) · [Pick the form](#pick-the-form) ·
 [Color](#color) · [Marks](#marks) · [Axes and text](#axes-and-text) ·
 [Legend and labels](#legend-and-labels) · [Interaction](#interaction) ·
-[States](#states) · [Blocks](#blocks) · [Bad examples](#bad-examples)
+[States](#states) · [Dark](#dark) · [Blocks](#blocks) ·
+[Bad examples](#bad-examples)
 
 ## Principles
 
@@ -25,9 +28,11 @@ Contents: [Principles](#principles) · [Pick the form](#pick-the-form) ·
 - **The data is the only loud thing.** Hairline grid, small muted axis
   text, no borders around marks, no chart backgrounds.
 - **No width limit.** A chart fills its container. A page built
-  around data uses the [Dashboard shell](#dashboard-shell), which drops
-  the 720px column; reading pages keep it.
-- **Light only**, like the rest of Frost (open question 1).
+  around data uses the [Dashboard shell](dashboard.md#dashboard-shell),
+  which drops the 720px column; reading pages keep it.
+- **Both themes, no redraw.** Color SVG marks through CSS, not through
+  colors read at draw time, so a theme switch restyles a drawn chart
+  ([Dark](#dark)).
 
 ## Pick the form
 
@@ -85,9 +90,11 @@ personal page, slot 1 is "me".
   forward, turn the rest `series-muted` and drop their area.
 - **Text never wears a series color.** Labels, values and legends stay
   `ink-*`; the colored key beside the text carries identity.
-- **No status colors.** Direction is an arrow in a neutral
+- **No status colors on marks.** Direction is an arrow in a neutral
   `delta-chip` ("↓ 24.8 kg · 24.4%"); whether that is good is the
-  reader's call. Thresholds and limits are `axis` hairlines.
+  reader's call. Thresholds and limits are `axis` hairlines. Status
+  colors belong to the page around the chart (a `badge`, a `notice`, a
+  `meter` whose share is a state), never to a series.
 
 Run the validator before changing a slot: the dataviz skill's
 `validate_palette.js` against white, adjacent pairs for all six and
@@ -113,10 +120,10 @@ Constants are in `CHART` (charts.ts).
 | Stepped value (quota, balance) | `stepPath`, 2px |
 | Area | Linear gradient of the series color, top stop 16% (multi-series 12%, emphasized 22%) to 0 at the baseline |
 | Projected | Same line, `stroke-dasharray: 4 4`; its area at half the opacity. Dashes mean projected and nothing else |
-| Dot | r 4 in the series color with a 2px white ring; only at the endpoint, under the crosshair, and at selection edges |
+| Dot | r 4 in the series color with a 2px ring in `white` (the paper color, so dark in dark); only at the endpoint, under the crosshair, and at selection edges |
 | Column | `columnWidth(band)`: band − 4px, at most 24px; rounded `radius-md` at the data end only (`columnPath`) |
 | Ranked bar | `rank-track` (6px, `bg-black/5`, full radius) with a `rank-fill` in the entity's color |
-| Segmented whole | `whole`: 28px, 2px gaps, `rounded-md` parts, widths proportional; a value prints inside only if it fits (white, or `text-ink` on `series-muted`) |
+| Segmented whole | `whole`: 28px, 2px gaps, `rounded-md` parts, widths proportional; a value prints inside only if it fits (`on-hue`, or `text-ink` on `series-muted`) |
 | Sparkline | 28px tall, 1.5px `stroke-series-other` line, last point r 3 in `series-total` with a white ring; no axes |
 | Gridline | 1px `stroke-rule`, solid, crisp edges; 3–4 lines |
 | Baseline | 1px `stroke-axis` |
@@ -143,8 +150,12 @@ Margins `CHART.margin`; the left margin holds the y labels.
 - **Numbers** through `compact`: full below 10,000 (2,490), then 12.9K,
   4.2M, 12.2B.
 - **Chart title** `chart-title`: Lato `text-lg` bold, `ink-glass`. A
-  total or range for the chart goes on the right of the title row in
+  total, range or control for the chart goes on the right of the title
+  row (`flex flex-wrap items-center justify-between gap-3`), text in
   `text-sm text-ink-muted`.
+- **Stat label with a meaning to explain.** Put the sentence in the
+  stat's `title`; `charts.css` underlines its label with dots
+  ("Cache savings").
 - **Hero figure** `figure-hero` (Lato 60px bold, tight) with
   `figure-unit`. One per view.
 - **Marker labels** `chart-mark`: `text-xs` uppercase, `ink-faint`.
@@ -168,7 +179,7 @@ Every chart that has a plot is interactive.
 | ----- | -------- |
 | Pointer over the plot | Crosshair at the nearest x (`nearestIndex`), a ringed dot on each visible series, `chart-tip` beside it (`tipLeft`). Tooltip: date in `chart-tip-when`, one `chart-tip-row` per series sorted by value, a `chart-tip-total` row when series add up |
 | Pointer over a column | That column stays `series-total`, the rest turn `series-muted`; tooltip with date and value |
-| Hover or focus a legend item | Its series comes forward (area at 22%), the others turn `series-muted`; legend items other than it fade to 45% opacity |
+| Hover or focus a legend item | Its series comes forward (area at 22%), the others turn `series-muted`; `chart-legend-dim` on the list and `chart-legend-on` on the item fade the other items to 45% |
 | Drag across a trend | Accent range plus `chart-range-chip` ("Jul 1 → Aug 31 · −6.4 kg in 61 d"); Escape or a click clears it |
 | Tab to the plot | `chart-plot` is `tabindex="0"` with the accent ring; ←/→ move the crosshair, Escape hides it |
 | Range or metric switch | `segmented` above the chart, right-aligned with the title or hero figure |
@@ -177,6 +188,9 @@ Every chart that has a plot is interactive.
   all recompute from the same filtered data when the range changes.
 - Transitions are the usual 150ms (color, opacity) and 200ms.
 - Give the plot an `aria-label` naming what it shows.
+- **Live series.** A chart with a Now marker redraws on a timer (a
+  minute), but not while the tab is hidden or the reader is pointing
+  at it, so a tooltip never jumps under the cursor.
 
 ## States
 
@@ -184,20 +198,57 @@ Every chart that has a plot is interactive.
 | ----- | ---- |
 | Empty | The chart frame (grid, x labels, no y labels, no marks) with `chart-empty` centered: "No usage in this range" |
 | Unavailable value | Same stat shape, `stat-value stat-value-none` showing "–" |
-| Loading | none (open question 10): ask before designing one |
+| Loading | The drawn chart stays, dimmed with the rest of the page (`aria-busy` on the shell, `busy-fade`; [dashboard.md](dashboard.md#dynamics)). Before the first answer, the card is not shown |
 | Emphasized | See interaction; `series-muted` for the rest |
+
+## Dark
+
+Charts take no theme-specific value. `rule`, `axis`, the `series-muted`,
+`series-other` and `series-total` grays and the ink tokens mirror with
+the ramp; the six series hues and the accent keep their values; the
+tooltip is dark glass; a dot's ring is the paper color. In dark,
+`series-total` is near-white, so a total bar or the Output part of a
+segmented whole reads as the brightest mark, as it reads darkest in
+light.
+
+For that to work without a redraw, give each series group a class that
+sets a variable, and color the marks from it in CSS (as
+`dashboard-specimen.html` does):
+
+```css
+.k1 { --c: var(--color-series-1); }
+.chart-plot .line { fill: none; stroke: var(--c); stroke-width: 2; }
+.chart-plot stop { stop-color: var(--c); }        /* gradient inside the series <g> */
+.chart-plot .dim { --c: var(--color-series-muted); }
+.chart-plot .ring { fill: var(--c); stroke: var(--color-white); stroke-width: 2; }
+.chart-plot .grid { stroke: var(--color-rule); }
+```
+
+Put each area gradient inside its series `<g>`: a gradient's stops take
+`--c` from where the gradient sits, not from the path that uses it.
+`var(--color-…)` in page CSS needs the tokens emitted as variables
+(`@import "./frost/tokens.css" theme(static)`, see setup.md). A chart
+that sets colors as SVG attributes must redraw when the theme changes.
+
+The selected range (`accent/40`) reads brownish over dark paper; it is
+an open question.
 
 ## Blocks
 
 ### Metric hero
 
 The headline of a page about one quantity. A page-level `glass-card`
-with the profile hero's tint and blobs, or the top of a chart card
-when the page has only one chart.
+with the theme-safe tint and blobs
+([foundations.md](foundations.md#decorations-in-both-themes)),
+or the top of a chart card when the page has only one chart.
 
 ```tsx
 <div className="glass-card w-full p-6 max-sm:rounded-none lg:p-8">
-  {/* tint, blobs, shine as in the Profile hero */}
+  <div className="glass-tint from-blue-500/8 via-purple-500/4 to-pink-500/8" />
+  <div className="glow-blob top-4 left-4 h-24 w-24 from-blue-500/15 to-cyan-600/15 blur-xl" />
+  <div className="glow-blob right-6 bottom-4 h-20 w-20 from-purple-500/15 to-pink-500/15 blur-lg" />
+  <div className="glow-blob top-8 right-4 h-16 w-16 from-yellow-600/15 to-orange-500/15 blur-lg" />
+  <div className="glass-shine" />
   <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
     <div>
       <p className="text-ink-muted text-sm">Oct 15 to Nov 13</p>
@@ -209,14 +260,17 @@ when the page has only one chart.
 </div>
 ```
 
+In dashboard mode the range control usually lives in the App header
+instead, and the hero shows only the figure.
+
 ### Chart card
 
 ```tsx
-<section className="paper p-6">
-  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+<section className="paper flex flex-col gap-4 p-4 sm:p-6">
+  <div className="flex flex-wrap items-center justify-between gap-3">
     <h2 className="chart-title">Processed tokens</h2>
   </div>
-  <ul className="chart-legend mb-3">
+  <ul className="chart-legend">
     <li>
       <button className="chart-legend-item">
         <span className="chart-key bg-series-1" />Claude <span className="chart-legend-value">10.7B</span>
@@ -248,41 +302,10 @@ chart cards: `space-y-8`, like other blocks.
 Inside a chart card or under a hero figure. A note says what a change
 is measured against.
 
-### Dashboard shell
+### Pages
 
-The Page shell without `max-w-content`, for pages whose content is
-charts. Below `lg` the cards stack as in any page; from `lg` they sit
-in a 3-column grid.
-
-```tsx
-<main className="bg-canvas text-ink min-h-[80vh]">
-  <div className="box-border flex w-full flex-col gap-8 px-0 py-4 sm:px-4 sm:py-10 lg:px-8">
-    <div className="grid items-start gap-8 lg:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-8">{/* Metric hero, ranked bars */}</div>
-      <div className="flex min-w-0 flex-col gap-8 lg:col-span-2">{/* chart cards */}</div>
-    </div>
-    {/* a wide trend: one full-width chart card */}
-    <div className="grid items-start gap-8 lg:grid-cols-2">{/* two chart cards */}</div>
-  </div>
-</main>
-```
-
-- The headline goes top left: Metric hero over the list it sums up
-  (ranked bars), beside the main chart in `lg:col-span-2`.
-- A long time series gets a full-width row; peers share a
-  `lg:grid-cols-2` row.
-- Gaps are `gap-8`, the same rhythm as `space-y-8` between blocks.
-- Plot heights stay fixed at every width; only the x-axis stretches.
-- `min-w-0` on every column, so a chart can shrink below its SVG width.
-
-### Example stack
-
-```
-Dashboard shell › [lg:grid-cols-3: (Metric hero, Chart card: ranked bars)
-| lg:col-span-2 (Chart card: multi-series line, Chart card: segmented
-whole + stat row)] › Chart card: single-series trend › [lg:grid-cols-2:
-Chart card: projection | Chart card: columns]
-```
+The [Dashboard shell](dashboard.md#dashboard-shell) and the worked
+stack of a usage dashboard are in dashboard.md.
 
 ## Bad examples
 

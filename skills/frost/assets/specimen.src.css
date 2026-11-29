@@ -1,0 +1,31 @@
+/*
+ * Entry for specimen.css, the stylesheet content-specimen.html and
+ * dashboard-specimen.html link. It compiles Frost's own files, so the
+ * specimens show the real classes. After changing a Frost stylesheet or
+ * a specimen's markup, regenerate it from the repository root:
+ *
+ *   nix develop -c tailwindcss -i skills/frost/assets/specimen.src.css \
+ *     -o skills/frost/assets/specimen.css --minify
+ *
+ * theme(static) keeps every token as a CSS variable, so the specimen's
+ * own <style> can color SVG marks with var(--color-series-1).
+ */
+
+@import "tailwindcss" source(none);
+@plugin "@tailwindcss/typography";
+@source "./content-specimen.html";
+@source "./dashboard-specimen.html";
+@import "./tokens.css" theme(static);
+@import "./components.css";
+@import "./code.css";
+@import "./charts.css";
+@import "./prism-gruvbox.css";
+
+/* fonts.ts sets these from next/font; here they name the Google Fonts
+   families the specimen loads. */
+:root {
+  --font-lato: "Lato";
+  --font-fira: "Fira Sans";
+  --font-jetbrains: "JetBrains Mono";
+  --font-notosans: "Noto Sans SC";
+}
