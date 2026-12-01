@@ -57,7 +57,7 @@ and switch the theme to see it.
 | ---- | --------------- |
 | Canvas and paper | Near-black canvas, paper one step lighter (`oklch(20.5% 0 0)`), no border added |
 | Prose | Body light gray (92.2%), headings and bold near-white; bullets, rules and quote borders mid-gray. `components.css` maps every prose color to the mirrored ramp |
-| Links | The same rose highlighter band under the word; on hover the rose fills it and the text turns dark (`on-accent`) |
+| Links | The highlighter band at 35% rose (`accent-band`), so the light text stays legible over it; on hover the full rose fills it and the text turns dark (`on-accent`) |
 | Code | Gruvbox as in light, a step lighter than the paper; the inline chip turns dark gray |
 | Identity cards | The pastel tint and glows turn into a deep colored glow (tokens do it; the markup is unchanged); glass buttons lighten |
 | Callout, Quote, bubbles | Neutral glass turns dark gray; the author bubble stays blue with white text and links |

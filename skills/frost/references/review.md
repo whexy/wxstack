@@ -68,7 +68,7 @@ rg -no '[a-z0-9:-]+-\[[^\] ]+\]' $FILES
 ```
 
 Pass only: `scale-[1.02]`; the Prose link classes
-`prose-a:shadow-[inset_0_-0.4rem_0_var(--color-accent)]` and
+`prose-a:shadow-[inset_0_-0.4rem_0_var(--color-accent-band)]` and
 `prose-a:duration-[0.25s]`; `min-h-[80vh]` in the Page shell and Dashboard shell;
 `mt-[25vh]` in the Error card; `right-[max(...)]` and `max-h-[70vh]` in
 the TOC rail. Anything else fails, or is **known** per the Off-scale

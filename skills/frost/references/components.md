@@ -123,14 +123,14 @@ or a form); Prose in content mode.
 
 ```tsx
 <div className="paper mx-auto w-full max-w-full py-10 sm:px-8">
-  <div className="prose prose-neutral md:prose-lg prose-headings:font-title prose-a:break-words prose-a:no-underline prose-a:shadow-[inset_0_-0.4rem_0_var(--color-accent)] prose-a:transition-all prose-a:duration-[0.25s] prose-a:hover:bg-accent mx-auto !max-w-none px-4 break-words">
+  <div className="prose prose-neutral md:prose-lg prose-headings:font-title prose-a:break-words prose-a:no-underline prose-a:shadow-[inset_0_-0.4rem_0_var(--color-accent-band)] prose-a:transition-all prose-a:duration-[0.25s] prose-a:hover:bg-accent mx-auto !max-w-none px-4 break-words">
     {children}
   </div>
 </div>
 ```
 
-Links are a rose highlighter: a 0.4rem inset underline that fills the
-word on hover. Headings render in `font-title`; body in `font-article`
+Links are a rose highlighter: a 0.4rem inset underline in
+`accent-band` that fills the word with `accent` on hover. Headings render in `font-title`; body in `font-article`
 (set on the `<article>`). Headings get `scroll-mt-24` so anchors clear
 the sticky header. Components embedded in prose that bring their own
 styling add `not-prose`. Small print inside prose is
@@ -144,7 +144,7 @@ are never blue text; the accent is the highlighter.
 | Link hover | Highlighter fills the link background with `accent` (0.25s, off-scale; see open questions) |
 | Link focus | Accent ring |
 | Others | none |
-| Dark | Paper one step above the canvas; prose on the mirrored ramp; link text turns `on-accent` on hover ([content.md](content.md#dark)) |
+| Dark | Paper one step above the canvas; prose on the mirrored ramp; the link band at 35% rose; on hover the full rose fills it and the text turns `on-accent` ([content.md](content.md#dark)) |
 
 ## Buttons
 
