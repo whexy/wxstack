@@ -30,12 +30,30 @@ list is celld's
 
 ## WebSockets
 
-- **1012 on moves.** When a Durable Object changes node, its hibernatable
-  WebSockets close with code 1012; when a deploy forces a busy object over,
-  its regular WebSockets do. Clients must reconnect and resume.
+- **1012 on moves.** When a Durable Object changes node (a node roll or a
+  rebalance), its hibernatable WebSockets close with 1012, some with 1006;
+  when a deploy forces a busy object over, its regular WebSockets do.
+  Clients must reconnect and resume.
+- **No close handler on a move.** The object's storage moves to the new
+  node but its sockets do not, and `webSocketClose` never runs for them.
+  Clean up per-socket state in storage on a later event, such as each alarm
+  or each new registration, not only in `webSocketClose`.
+- **Sockets can go silent after a deploy (a celld defect in v0.6.3).** Once
+  the nodes adopt a new version, hibernatable WebSockets relaying to each
+  other can stop carrying frames in either direction without a close, while
+  protocol pings are still answered. Under `celld dev`, a rebuild instead
+  closes every socket of an object with 1006 and logs `WebSocket close
+  dispatch failed ... NodeFenced`. A long-lived WebSocket app needs an
+  application-level heartbeat with a timeout, and must reconnect when it
+  expires; close events and protocol pings do not detect this.
+- **`close(code)` accepts only 1000 and 3000-4999.** Any other code, such as
+  1008, throws `WebSocket close code 1008 is not permitted`, and a swallowed
+  throw leaves the socket open. Use a 4xxx code.
 - **1 MiB input budget.** Each socket's unread incoming frames share a 1 MiB
-  budget; a message over 1 MiB takes all of it. Read promptly, and chunk
-  large uploads.
+  budget, and a message over 1 MiB takes all of it. Large messages still
+  cross: one just under 64 MiB was measured.
+- A hibernatable WebSocket is not an HTTP stream: one idle for 100 seconds
+  was measured to survive the 60-second expiry.
 - An outbound socket from a Worker closes when its event and `waitUntil`
   work end; from a Durable Object, when the object moves.
 - `acceptWebSocket()` throws when the isolate is above 90% of its heap limit

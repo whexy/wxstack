@@ -119,8 +119,9 @@ on every change under the project but does not rerun your build;
 - Vars come from `.dev.vars`, or else `.env` then `.env.local`, and override
   `vars`. `celld deploy` never reads them. Add `.dev.vars`, `.env`,
   `.env.local` and `.celld/` to `.gitignore`.
-- Worker `console` output appears only with `--logs`, as `cell_console`
-  lines.
+- There is no `--var` flag; put values in `.dev.vars`.
+- Worker `console` output, and the internal listener's address, appear only
+  with `--logs`.
 
 What `celld dev` cannot do:
 
@@ -132,7 +133,9 @@ What `celld dev` cannot do:
   target's config in the same directory, run `celld dev <target-config>`
   once and stop it, then run `celld dev`; both share `.celld/dev`.
 - Move cells between nodes, so it never shows WebSocket 1012 closes or
-  version overlap.
+  version overlap; stopping it closes sockets with 1006. To test a client's
+  1012 handling, put a small proxy between it and `celld dev` that closes
+  with 1012.
 
 ## Deploy and verify
 
