@@ -31,11 +31,10 @@
       ]
     },
     {
-      "title": "WDL",
-      "description": "Build, deploy and debug Cloudflare Workers-style code and Next.js apps on a self-hosted WDL platform, and issue its namespace tokens.",
+      "title": "celld",
+      "description": "Build, run locally, deploy, debug and operate Cloudflare Workers-style apps on celld, a self-hosted runtime where a fleet of nodes serves one app from a bucket.",
       "skills": [
-        "wdl",
-        "wdl-nextjs"
+        "celld"
       ]
     }
   ]
