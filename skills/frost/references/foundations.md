@@ -97,7 +97,8 @@ uses for that job.
 | `warn` · `warn-ink` | `amber-500` · `amber-700` (dark `amber-300`) | Near a limit, needs attention, partial data (dashboard) | |
 | `danger` · `danger-ink` | `red-500` · `red-700` (dark `red-300`) | Failed, over a limit, destructive action (dashboard) | |
 | `on-hue`         | `#fff` in both themes | Text on a saturated fill: author bubble, danger button, active numbered badge, labels inside a segmented whole | `bubble-me` |
-| `on-accent`      | `neutral-950`    | Text on an accent fill where text is light (dark `::selection`) | |
+| `accent-band`    | `highlight` · dark `highlight` at 35% | The highlighter band under a prose link | Prose links |
+| `on-accent`      | `neutral-950`    | Text on an accent fill: `::selection`, a hovered prose link | |
 | `terminal` · `on-terminal` | `#282828` · `#ebdbb2` in both themes (gruvbox bg0 · fg1) | The always-dark surface and its text: terminals, consoles, log panes, code blocks | Code blocks (`prism-gruvbox.css`) |
 
 **Ink is text, never a surface.** `ink` turns near-white in dark, so
@@ -306,9 +307,9 @@ theme for all of Frost ahead of it.
   series and the status hues keep their values.
 - **Pages never write `dark:`** or `prefers-color-scheme`. A value that
   must differ by theme is a token (`raised`, the status `-ink` tokens,
-  `on-accent`); if none fits, ask. `components.css` uses `dark:` only
-  where a light recipe means "lighter" (`btn-glass`) or for text on the
-  accent.
+  `accent-band`); if none fits, ask. `components.css` uses `dark:` only
+  where a light recipe means "lighter" (`btn-glass`) or reads a pastel
+  that turns translucent in dark (author bubble links).
 - **What stays fixed.** `on-hue` (white on a saturated fill),
   `neutral-950` (scrim), the accent, and `terminal` / `on-terminal`:
   terminals and code blocks are dark in both themes (in dark they sit a
@@ -322,12 +323,12 @@ theme for all of Frost ahead of it.
 | Hairline (`black/5`, `line`) | black at 5% | white at 5% |
 | Ink | `#1d1d1f` | `oklch(97% 0 0)` |
 | Prose body · headings | `neutral-700` · `neutral-900` | 92.2% · 98.5% (the mirrored ramp, set in `components.css`) |
-| Link | rose highlighter band; fills on hover | same band; on hover the text turns `on-accent` |
+| Link | rose highlighter band (`accent-band`); fills on hover, text `on-accent` | band at 35% rose; fills with the full rose on hover, text `on-accent` |
 | Pastel glows (content) | pastel at /15–/30 | deep mid-tone at ≈9–15% |
 | Selected segment (`raised`) | white | `neutral-200` (37.1%) |
 | Glass button | `white/20` fill, `white/30` border | `fill`, `line-strong` border |
 | Status text (`-ink`) | 700 step | 300 step |
-| Selection | rose, ink text | rose, `on-accent` text |
+| Selection | rose, `on-accent` text | rose, `on-accent` text |
 | Terminal, code (`terminal`) | `#282828`, `#ebdbb2` text | unchanged |
 
 Per mode:
