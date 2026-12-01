@@ -76,15 +76,15 @@ Habits for a repository's day-to-day work.
 | [own-fork](skills/own-fork/SKILL.md) | Fork an upstream project onto your own stack, keep your commits rebased on it, and let an agent repair failed syncs and builds |
 | [prune-tests](skills/prune-tests/SKILL.md) | Remove redundant tests while preserving coverage for distinct regressions |
 
-### WDL
+### celld
 
-Working on a self-hosted [WDL](https://github.com/wdl-dev/wdl) platform, which
-runs Cloudflare Workers-style code.
+Working on [celld](https://celld.dev), a self-hosted runtime for Cloudflare
+Workers-style apps: one fleet of nodes serves one app from an object-storage
+bucket.
 
 | Skill | Use it to |
 | ----- | --------- |
-| [wdl](skills/wdl/SKILL.md) | Build, deploy, debug and remove Workers, and issue namespace tokens as the operator |
-| [wdl-nextjs](skills/wdl-nextjs/SKILL.md) | Deploy a full-stack Next.js app as a Worker through OpenNext |
+| [celld](skills/celld/SKILL.md) | Build, run locally, deploy, debug and operate Workers on a celld fleet |
 
 ## License
 

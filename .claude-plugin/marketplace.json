@@ -45,14 +45,13 @@
       ]
     },
     {
-      "name": "wdl",
+      "name": "celld",
       "source": "./",
-      "description": "Build, deploy and debug Cloudflare Workers-style code and Next.js apps on a self-hosted WDL platform, and issue its namespace tokens.",
+      "description": "Build, run locally, deploy, debug and operate Cloudflare Workers-style apps on celld, a self-hosted runtime where a fleet of nodes serves one app from a bucket.",
       "license": "MIT",
       "repository": "https://github.com/whexy/wxstack",
       "skills": [
-        "./skills/wdl",
-        "./skills/wdl-nextjs"
+        "./skills/celld"
       ]
     }
   ]
