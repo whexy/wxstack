@@ -17,7 +17,8 @@
 | 503 with `X-Celld-Overload: cell`                                          | Over 64 concurrent requests to one Durable Object; retry after `Retry-After`, or shard the object     |
 | WebSocket clients drop with 1012                                           | The object moved node or a deploy forced it over; reconnect and resume                                |
 | `WebSocket close code 1008 is not permitted`                               | `close()` takes only 1000 and 3000-4999; use a 4xxx code                                              |
-| WebSockets stop carrying frames after a deploy, with no close              | A celld v0.6.3 defect; an application heartbeat with a timeout must detect it and reconnect           |
+| `deserializeAttachment()` is `undefined` after a deploy; the socket stays open | The attachment was set before `acceptWebSocket()` ([celld#329](https://github.com/denoland/celld/issues/329)); set it after |
+| `celld dev`: every WebSocket closes with 1006, log shows `NodeFenced`     | A file change restarted the node; that is not a deploy. See "What `celld dev` cannot do" in SKILL.md  |
 | Per-socket state left over after a node roll                               | `webSocketClose` does not run when the object moves; clean up on a later event                        |
 | A D1 query fails with `no such table` in `celld dev`                       | `celld dev` applies no migrations; test them on a throwaway fleet                                     |
 | A D1 read returns nothing and no error                                     | A misspelled `database_name` or `database_id` opens a new, empty database                             |

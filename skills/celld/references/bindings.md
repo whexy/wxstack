@@ -68,9 +68,9 @@ an error.
   1012 (some 1006), so clients must reconnect and resume: give each
   operation an id the client can resend. `webSocketClose` does not run for
   them, so clean up per-socket state on a later event too.
-- A new version keeps hibernatable WebSockets open, but in v0.6.3 they can
-  go silent after it ([runtime.md](runtime.md#websockets)): give long-lived
-  sockets an application-level heartbeat with a timeout.
+- A new version keeps hibernatable WebSockets open with their attachments,
+  but in v0.6.3 only if `serializeAttachment()` ran after
+  `acceptWebSocket()` ([runtime.md](runtime.md#websockets)).
 - An outbound WebSocket or TCP socket from an object closes when it moves.
   Store the connection intent and reconnect in a later event.
 - A transaction or `blockConcurrencyWhile()` has a 30-second limit; a timeout

@@ -133,9 +133,13 @@ What `celld dev` cannot do:
   target's config in the same directory, run `celld dev <target-config>`
   once and stop it, then run `celld dev`; both share `.celld/dev`.
 - Move cells between nodes, so it never shows WebSocket 1012 closes or
-  version overlap; stopping it closes sockets with 1006. To test a client's
-  1012 handling, put a small proxy between it and `celld dev` that closes
-  with 1012.
+  version overlap. To test a client's 1012 handling, put a small proxy
+  between it and `celld dev` that closes with 1012.
+- Deploy in place on a file change: that restarts its node, which closes
+  every socket with 1006 (`NodeFenced` in the log), as stopping it does. To
+  test an in-place deploy, run `celld dev --no-watch --logs` and
+  `curl -X POST http://<internal address>/reload`, which adopts the
+  deployment again with sockets open.
 
 ## Deploy and verify
 

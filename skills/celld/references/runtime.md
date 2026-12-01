@@ -33,19 +33,22 @@ list is celld's
 - **1012 on moves.** When a Durable Object changes node (a node roll or a
   rebalance), its hibernatable WebSockets close with 1012, some with 1006;
   when a deploy forces a busy object over, its regular WebSockets do.
-  Clients must reconnect and resume.
+  Clients must reconnect and resume. A long-lived client also needs an
+  application-level heartbeat with a timeout, for a network path that dies
+  without delivering a close.
 - **No close handler on a move.** The object's storage moves to the new
   node but its sockets do not, and `webSocketClose` never runs for them.
   Clean up per-socket state in storage on a later event, such as each alarm
   or each new registration, not only in `webSocketClose`.
-- **Sockets can go silent after a deploy (a celld defect in v0.6.3).** Once
-  the nodes adopt a new version, hibernatable WebSockets relaying to each
-  other can stop carrying frames in either direction without a close, while
-  protocol pings are still answered. Under `celld dev`, a rebuild instead
-  closes every socket of an object with 1006 and logs `WebSocket close
-  dispatch failed ... NodeFenced`. A long-lived WebSocket app needs an
-  application-level heartbeat with a timeout, and must reconnect when it
-  expires; close events and protocol pings do not detect this.
+- **Call `serializeAttachment()` after `acceptWebSocket()`.** An in-place
+  deploy keeps hibernatable WebSockets open with their tags and
+  attachments, except that in v0.6.3 an attachment set before
+  `acceptWebSocket()` is lost when a node adopts the new deployment
+  ([denoland/celld#329](https://github.com/denoland/celld/issues/329)).
+  `deserializeAttachment()` then returns `undefined`, the socket stays open,
+  and nothing is logged. Cloudflare keeps the attachment in either order. An
+  object that finds a socket's role or id in its attachment then drops that
+  socket's messages without a close.
 - **`close(code)` accepts only 1000 and 3000-4999.** Any other code, such as
   1008, throws `WebSocket close code 1008 is not permitted`, and a swallowed
   throw leaves the socket open. Use a 4xxx code.
