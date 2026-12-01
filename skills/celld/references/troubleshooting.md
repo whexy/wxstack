@@ -16,6 +16,9 @@
 | `unsupported key export`                                                   | A secret key cannot be exported as `jwk`; use `raw`                                                   |
 | 503 with `X-Celld-Overload: cell`                                          | Over 64 concurrent requests to one Durable Object; retry after `Retry-After`, or shard the object     |
 | WebSocket clients drop with 1012                                           | The object moved node or a deploy forced it over; reconnect and resume                                |
+| `WebSocket close code 1008 is not permitted`                               | `close()` takes only 1000 and 3000-4999; use a 4xxx code                                              |
+| WebSockets stop carrying frames after a deploy, with no close              | A celld v0.6.3 defect; an application heartbeat with a timeout must detect it and reconnect           |
+| Per-socket state left over after a node roll                               | `webSocketClose` does not run when the object moves; clean up on a later event                        |
 | A D1 query fails with `no such table` in `celld dev`                       | `celld dev` applies no migrations; test them on a throwaway fleet                                     |
 | A D1 read returns nothing and no error                                     | A misspelled `database_name` or `database_id` opens a new, empty database                             |
 | Durable Objects lost their data after a deploy                             | The Worker `name` or the class name changed, so the ids changed. Restore the old name                 |
