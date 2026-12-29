@@ -1,11 +1,11 @@
 ---
 name: prune-tests
-description: Review an existing test suite for redundant or brittle tests and prune it when asked. Use for targeted test cleanup or to decide which tests can be removed without losing regression protection.
+description: Review an existing test suite for redundant or brittle tests and prune it when asked. Use for targeted test cleanup, to decide which tests can be removed without losing regression protection, or to purge a whole suite that is slow, flaky and full of junk tests.
 ---
 
 # Prune tests
 
-For each candidate, ask **what regression would we miss if this test disappeared?** Work within the requested scope. If the user asks for a review, report findings without editing.
+For each candidate, ask **what regression would we miss if this test disappeared?** Work within the requested scope. If the user asks for a review, report findings without editing. To purge a whole suite, follow [references/whole-suite.md](references/whole-suite.md) as well.
 
 - **Merge** tests that exercise the same operation with equivalent inputs and setup. Run the operation once and assert each relevant aspect of the result in one complete test. For example, when two tests place the same order, place it once and check both the charged total and the inventory change. Preserve any distinct regression each test caught.
 - **Keep separate** cases that require meaningfully different inputs, setup, entry points, or execution environments to expose their failures. A negative assertion can enforce a deliberate requirement, such as rejecting an obsolete authentication method.

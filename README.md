@@ -74,7 +74,21 @@ Habits for a repository's day-to-day work.
 | [ship-pr](skills/ship-pr/SKILL.md) | Commit, rebase, open a pull request, watch CI and rebase-merge it, or stop before the merge |
 | [nix-blueprint](skills/nix-blueprint/SKILL.md) | Find where a file goes, and which output it becomes, in a flake built with numtide/blueprint |
 | [own-fork](skills/own-fork/SKILL.md) | Fork an upstream project onto your own stack, keep your commits rebased on it, and let an agent repair failed syncs and builds |
-| [prune-tests](skills/prune-tests/SKILL.md) | Remove redundant tests while preserving coverage for distinct regressions |
+| [prune-tests](skills/prune-tests/SKILL.md) | Remove redundant tests, or purge a whole slow and flaky suite, while preserving coverage for distinct regressions |
+
+### Upkeep
+
+Improving a whole codebase. Each skill measures first, has a second agent
+attack every finding, and leaves its pull requests for you to merge. Adapted
+from [Theo's prompts](https://x.com/theo/status/2136193752117252340).
+
+| Skill | Use it to |
+| ----- | --------- |
+| [speed-up-ci](skills/speed-up-ci/SKILL.md) | Make GitHub Actions or Woodpecker CI faster and cheaper, one pull request per win |
+| [audit-slop](skills/audit-slop/SKILL.md) | Find the junk agents leave in a codebase, with evidence that it can go |
+| [hunt-wins](skills/hunt-wins/SKILL.md) | Find and fix what makes users wait or costs money |
+| [speed-up-agents](skills/speed-up-agents/SKILL.md) | Find slow tool calls and compute limits in agent history, and fix the tooling behind them |
+| [token-burner](skills/token-burner/SKILL.md) | Have a T3 Code super thread spend leftover quota on all of the above at once |
 
 ### celld
 

@@ -31,6 +31,17 @@
       ]
     },
     {
+      "title": "Upkeep",
+      "description": "Improve a whole codebase with measured, separately reviewable wins: faster CI, less slop, better performance and cost, quicker agent tooling, and a super thread playbook that runs them all.",
+      "skills": [
+        "speed-up-ci",
+        "audit-slop",
+        "hunt-wins",
+        "speed-up-agents",
+        "token-burner"
+      ]
+    },
+    {
       "title": "celld",
       "description": "Build, run locally, deploy, debug and operate Cloudflare Workers-style apps on celld, a self-hosted runtime where a fleet of nodes serves one app from a bucket.",
       "skills": [
