@@ -45,6 +45,20 @@
       ]
     },
     {
+      "name": "upkeep",
+      "source": "./",
+      "description": "Improve a whole codebase with measured, separately reviewable wins: faster CI, less slop, better performance and cost, quicker agent tooling, and a super thread playbook that runs them all.",
+      "license": "MIT",
+      "repository": "https://github.com/whexy/wxstack",
+      "skills": [
+        "./skills/speed-up-ci",
+        "./skills/audit-slop",
+        "./skills/hunt-wins",
+        "./skills/speed-up-agents",
+        "./skills/token-burner"
+      ]
+    },
+    {
       "name": "celld",
       "source": "./",
       "description": "Build, run locally, deploy, debug and operate Cloudflare Workers-style apps on celld, a self-hosted runtime where a fleet of nodes serves one app from a bucket.",
